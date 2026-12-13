@@ -39,6 +39,7 @@
     
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 
     <style>
         /* Custom Scrollbar */
@@ -95,7 +96,27 @@
     <!-- Mobile Sidebar Overlay -->
     <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-30 hidden lg:hidden transition-opacity"></div>
 
-    <div class="flex h-screen overflow-hidden">
+    <!-- LOGIN -->
+    <div id="login-screen" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-50 dark:bg-slate-950">
+        <form onsubmit="handleLogin(event)" class="w-full max-w-sm bg-white dark:bg-slate-900 p-7 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl space-y-4">
+            <div class="text-center">
+                <h1 class="text-xl font-bold text-slate-900 dark:text-white">Painel Kipimoni</h1>
+                <p class="text-sm text-slate-500 mt-1">Entre com sua conta de administrador</p>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold mb-1.5">E-mail</label>
+                <input id="login-email" type="email" required autocomplete="username" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:border-primary-500">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold mb-1.5">Senha</label>
+                <input id="login-senha" type="password" required autocomplete="current-password" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:border-primary-500">
+            </div>
+            <p id="login-erro" class="text-xs text-red-600 hidden"></p>
+            <button id="login-btn" type="submit" class="w-full py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold rounded-xl">Entrar</button>
+        </form>
+    </div>
+
+    <div id="app-root" class="hidden h-screen overflow-hidden">
         
         <!-- SIDEBAR -->
         <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 transform -translate-x-full lg:translate-x-0 lg:static lg:inset-0 transition-transform duration-300 ease-in-out flex flex-col">
@@ -117,47 +138,19 @@
 
             <!-- Navigation Menu -->
             <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
-                <p class="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Menu Principal</p>
+                <p class="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Menu</p>
                 
-                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-primary-50 text-primary-600 dark:bg-primary-500/10 dark:text-primary-400">
-                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
-                    <span>Visão Geral</span>
-                </button>
-
                 <button onclick="switchTab('push')" id="nav-push" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-all">
                     <div class="flex items-center gap-3">
                         <i data-lucide="send" class="w-5 h-5"></i>
                         <span>Notificações Push</span>
                     </div>
-                    <span id="badge-scheduled" class="px-2 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400">2</span>
+                    <span id="badge-scheduled" class="hidden px-2 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400">2</span>
                 </button>
 
-                <button onclick="switchTab('admins')" id="nav-admins" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-all">
-                    <i data-lucide="shield-check" class="w-5 h-5"></i>
-                    <span>Administradores</span>
-                </button>
+                </nav>
 
-                <div class="pt-4 mt-4 border-t border-slate-200 dark:border-slate-800">
-                    <p class="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Sistema</p>
-                    <button onclick="switchTab('settings')" id="nav-settings" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-all">
-                        <i data-lucide="settings" class="w-5 h-5"></i>
-                        <span>Configurações</span>
-                    </button>
-                </div>
-            </nav>
-
-            <!-- App Version / Status Footer -->
-            <div class="p-4 m-4 rounded-xl bg-slate-100 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/50">
-                <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">Cota Mensal Push</span>
-                    <span class="text-xs font-bold text-primary-600 dark:text-primary-400">78%</span>
-                </div>
-                <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-1.5 mb-2">
-                    <div class="bg-primary-600 h-1.5 rounded-full" style="width: 78%"></div>
-                </div>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400">390k de 500k envios usados</p>
-            </div>
-        </aside>
+            </aside>
 
         <!-- MAIN CONTENT WRAPPER -->
         <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
@@ -185,7 +178,7 @@
                             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                             <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
                         </span>
-                        <span class="text-xs font-medium text-emerald-700 dark:text-emerald-400">FCM / APNs Online</span>
+                        <span class="text-xs font-medium text-emerald-700 dark:text-emerald-400">Conectado ao Supabase</span>
                     </div>
 
                     <!-- Theme Toggle -->
@@ -197,10 +190,10 @@
                     <!-- Logged Admin Profile -->
                     <div class="flex items-center gap-3 pl-3 border-l border-slate-200 dark:border-slate-800">
                         <div class="text-right hidden sm:block">
-                            <p class="text-sm font-semibold text-slate-800 dark:text-white leading-none">Rafael Mendes</p>
-                            <p class="text-xs text-primary-600 dark:text-primary-400 font-medium mt-1">Super Admin</p>
+                            <p id="user-email" class="text-sm font-semibold text-slate-800 dark:text-white leading-none">-</p>
+                            <p class="text-xs text-primary-600 dark:text-primary-400 font-medium mt-1">Administrador</p>
                         </div>
-                        <img src="https://ui-avatars.com/api/?name=Rafael+Mendes&background=4f46e5&color=fff&bold=true" alt="Admin" class="w-9 h-9 rounded-xl object-cover ring-2 ring-primary-500/20">
+                        <button onclick="logout()" class="px-3 py-2 text-xs font-semibold rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Sair</button>
                     </div>
                 </div>
             </header>
@@ -387,12 +380,13 @@
                                     </div>
 
                                     <div>
-                                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Deep Link / URL de Destino</label>
+                                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Imagem da notificação (URL, opcional)</label>
                                         <div class="relative">
-                                            <i data-lucide="link" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                                            <input type="text" id="push-url" disabled placeholder="ainda não suportado"
+                                            <i data-lucide="image" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                            <input type="url" id="push-image" oninput="updateLivePreview()" placeholder="https://.../banner.jpg"
                                                 class="w-full pl-9 pr-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none">
                                         </div>
+                                        <p class="text-[11px] text-slate-400 mt-1">Link público https, JPG ou PNG, de preferência abaixo de 1 MB. Vazio = só o ícone do app.</p>
                                     </div>
                                 </div>
 
@@ -489,6 +483,7 @@
                                             <p id="preview-body" class="text-[11px] text-slate-600 dark:text-slate-300 mt-1 leading-relaxed break-words">
                                                 Sua mensagem aparecerá exatamente aqui na tela bloqueada do dispositivo.
                                             </p>
+                                            <img id="preview-image" class="hidden mt-2 w-full max-h-32 object-cover rounded-lg" alt="" onerror="this.classList.add('hidden')">
                                         </div>
                                     </div>
 
@@ -625,60 +620,7 @@
                 <!-- ========================================== -->
                 <!-- TAB 4: CONFIGURAÇÕES                       -->
                 <!-- ========================================== -->
-                <section id="tab-settings" class="tab-content hidden space-y-6 max-w-4xl">
-                    <div>
-                        <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Configurações do Sistema</h1>
-                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Credenciais de integração com Firebase (FCM), Apple Push (APNs) e limites de envio.</p>
-                    </div>
-
-                    <form onsubmit="saveSettings(event)" class="space-y-6">
-                        <!-- Conexão Supabase -->
-                        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
-                            <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                                <i data-lucide="key-round" class="w-4 h-4 text-primary-500"></i>
-                                Conexão com o Supabase
-                            </h2>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">URL da Edge Function</label>
-                                <input type="text" id="cfg-url" value="https://mgthsqlwteiulwargzwr.supabase.co/functions/v1/super-responder" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-mono">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Senha do admin (ADMIN_SECRET)</label>
-                                <input type="password" id="cfg-senha" autocomplete="off" placeholder="Fica só nesta aba, apaga ao fechar" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-mono">
-                            </div>
-                        </div>
-
-                        <!-- Frequency Capping Card -->
-                        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
-                            <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                                <i data-lucide="shield-alert" class="w-4 h-4 text-amber-500"></i>
-                                Proteção Anti-Spam & Horário Silencioso
-                            </h2>
-
-                            <div class="flex items-center justify-between py-2">
-                                <div>
-                                    <p class="text-sm font-medium text-slate-800 dark:text-slate-200">Respeitar Horário Silencioso (22h às 08h)</p>
-                                    <p class="text-xs text-slate-500">Segura disparos promocionais durante a madrugada no fuso do usuário.</p>
-                                </div>
-                                <input type="checkbox" checked class="w-5 h-5 accent-primary-600 rounded cursor-pointer">
-                            </div>
-
-                            <div class="flex items-center justify-between py-2 border-t border-slate-100 dark:border-slate-800">
-                                <div>
-                                    <p class="text-sm font-medium text-slate-800 dark:text-slate-200">Exigir Autenticação em 2 Etapas (2FA) para ADMs</p>
-                                    <p class="text-xs text-slate-500">Obrigatório para todos os usuários com cargo de Super Admin.</p>
-                                </div>
-                                <input type="checkbox" checked class="w-5 h-5 accent-primary-600 rounded cursor-pointer">
-                            </div>
-                        </div>
-
-                        <div class="flex justify-end">
-                            <button type="submit" class="px-6 py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold rounded-xl shadow-sm transition-all">
-                                Salvar Configurações
-                            </button>
-                        </div>
-                    </form>
-                </section>
+                
 
             </main>
         </div>
@@ -768,14 +710,65 @@
         // --- INITIALIZATION ---
         document.addEventListener("DOMContentLoaded", () => {
             lucide.createIcons();
-            if (localStorage.getItem("kp_url")) document.getElementById("cfg-url").value = localStorage.getItem("kp_url");
-            if (sessionStorage.getItem("kp_senha")) document.getElementById("cfg-senha").value = sessionStorage.getItem("kp_senha");
+            iniciarAuth();
             renderPushTable();
             renderAdminsTable();
             renderActivityLogs();
             initChart();
             updateCounters();
         });
+
+
+        // --- AUTENTICAÇÃO (Supabase) ---
+        const SUPABASE_URL = "https://mgthsqlwteiulwargzwr.supabase.co";
+        const SUPABASE_PUBLISHABLE_KEY = "COLE_AQUI_A_PUBLISHABLE_KEY";
+        const FUNCTION_URL = SUPABASE_URL + "/functions/v1/super-responder";
+        const sb = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+        async function ehAdmin(userId) {
+            const { data, error } = await sb.from('admins').select('user_id').eq('user_id', userId).maybeSingle();
+            return !error && !!data;
+        }
+        async function mostrarApp(session) {
+            if (!(await ehAdmin(session.user.id))) {
+                await sb.auth.signOut();
+                mostrarLogin('Esta conta não tem permissão de administrador.');
+                return;
+            }
+            document.getElementById('user-email').textContent = session.user.email;
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-root').classList.remove('hidden');
+            document.getElementById('app-root').classList.add('flex');
+            switchTab('push');
+        }
+        function mostrarLogin(msg) {
+            document.getElementById('app-root').classList.add('hidden');
+            document.getElementById('app-root').classList.remove('flex');
+            document.getElementById('login-screen').classList.remove('hidden');
+            const e = document.getElementById('login-erro');
+            e.textContent = msg || ''; e.classList.toggle('hidden', !msg);
+        }
+        async function iniciarAuth() {
+            const { data: { session } } = await sb.auth.getSession();
+            if (session) mostrarApp(session);
+        }
+        async function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('login-btn');
+            btn.disabled = true; btn.textContent = 'Entrando...';
+            const { data, error } = await sb.auth.signInWithPassword({
+                email: document.getElementById('login-email').value.trim(),
+                password: document.getElementById('login-senha').value
+            });
+            btn.disabled = false; btn.textContent = 'Entrar';
+            if (error) { mostrarLogin('E-mail ou senha incorretos.'); return; }
+            document.getElementById('login-senha').value = '';
+            mostrarApp(data.session);
+        }
+        async function logout() {
+            await sb.auth.signOut();
+            mostrarLogin('');
+        }
 
         // --- NAVIGATION & SIDEBAR ---
         function switchTab(tabName) {
@@ -859,6 +852,9 @@
 
             document.getElementById('title-counter').textContent = `${titleInput.length}/50`;
             document.getElementById('body-counter').textContent = `${bodyInput.length}/140`;
+            const imgUrl = document.getElementById('push-image').value.trim();
+            const imgEl = document.getElementById('preview-image');
+            if (imgUrl) { imgEl.src = imgUrl; imgEl.classList.remove('hidden'); } else { imgEl.classList.add('hidden'); imgEl.removeAttribute('src'); }
 
             document.getElementById('preview-title').textContent = titleInput.trim() || "⚡ Oferta Relâmpago! 40% OFF hoje";
             document.getElementById('preview-body').textContent = bodyInput.trim() || "Sua mensagem aparecerá exatamente aqui na tela bloqueada do dispositivo.";
@@ -908,6 +904,7 @@
             const body = document.getElementById('push-body').value.trim();
             const segment = document.getElementById('push-segment').value;
             const uid = document.getElementById('push-uid').value.trim();
+            const image = document.getElementById('push-image').value.trim();
             const scheduleType = document.querySelector('input[name="scheduleType"]:checked').value;
 
             if (scheduleType === 'later') {
@@ -918,22 +915,52 @@
                 showToast('Informe o user_id.', 'info');
                 return;
             }
-            const url = localStorage.getItem('kp_url') || document.getElementById('cfg-url').value.trim();
-            const senha = sessionStorage.getItem('kp_senha') || document.getElementById('cfg-senha').value;
-            if (!url || !senha) {
-                showToast('Preencha URL e senha em Configurações e clique em Salvar.', 'info');
-                switchTab('settings');
+            const { data: { session } } = await sb.auth.getSession();
+            if (!session) { showToast('Sessão expirada. Entre novamente.', 'info'); return; }
+
+            const btn = document.getElementById('push-submit-btn');
+            const dtInput = document.getElementById('push-datetime');
+
+            if (isScheduled) {
+                box.classList.remove('hidden');
+                dtInput.required = true;
+                btn.innerHTML = `<i data-lucide="calendar-check" class="w-4 h-4"></i><span>Agendar Notificação</span>`;
+            } else {
+                box.classList.add('hidden');
+                dtInput.required = false;
+                btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>Disparar Notificação</span>`;
+            }
+            lucide.createIcons({ root: btn });
+        }
+
+        async function handlePushSubmit(e) {
+            e.preventDefault();
+            const title = document.getElementById('push-title').value.trim();
+            const body = document.getElementById('push-body').value.trim();
+            const segment = document.getElementById('push-segment').value;
+            const uid = document.getElementById('push-uid').value.trim();
+            const image = document.getElementById('push-image').value.trim();
+            const scheduleType = document.querySelector('input[name="scheduleType"]:checked').value;
+
+            if (scheduleType === 'later') {
+                showToast('Agendamento ainda não está ligado. Falta criar a tabela e o pg_cron.', 'info');
                 return;
             }
+            if (segment === 'Usuário específico' && !uid) {
+                showToast('Informe o user_id.', 'info');
+                return;
+            }
+            const { data: { session } } = await sb.auth.getSession();
+            if (!session) { showToast('Sessão expirada. Entre novamente.', 'info'); mostrarLogin('Sessão expirada.'); return; }
 
             const btn = document.getElementById('push-submit-btn');
             btn.disabled = true;
             let status = 'Falha', delivered = '0', ctr = '-';
             try {
-                const r = await fetch(url, {
+                const r = await fetch(FUNCTION_URL, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'x-admin-key': senha },
-                    body: JSON.stringify({ title, body, user_id: segment === 'Usuário específico' ? uid : undefined })
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + session.access_token },
+                    body: JSON.stringify({ title, body, image: image || undefined, user_id: segment === 'Usuário específico' ? uid : undefined })
                 });
                 const j = await r.json().catch(() => ({}));
                 if (r.ok) {
@@ -941,7 +968,7 @@
                     delivered = String(j.enviados ?? 0);
                     showToast(`Enviadas: ${j.enviados} | Falhas: ${j.falhas}`, j.enviados > 0 ? 'success' : 'info');
                 } else {
-                    showToast(r.status === 401 ? 'Senha incorreta.' : 'Erro: ' + (j.erro || r.status), 'info');
+                    showToast(r.status === 401 ? 'Sessão inválida. Entre novamente.' : r.status === 403 ? 'Sua conta não é administradora.' : 'Erro: ' + (j.erro || r.status), 'info');
                 }
             } catch (err) {
                 showToast('Não foi possível conectar: ' + err, 'info');
@@ -950,7 +977,7 @@
 
             const now = new Date();
             pushNotifications.unshift({
-                id: Date.now(), title, body, segment, url: '-', status, delivered, ctr,
+                id: Date.now(), title, body, segment, url: '-', image, status, delivered, ctr,
                 date: now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
             });
             renderPushTable();
@@ -1036,7 +1063,7 @@
             document.getElementById('push-title').value = item.title;
             document.getElementById('push-body').value = item.body;
             document.getElementById('push-segment').value = item.segment;
-            document.getElementById('push-url').value = item.url;
+            document.getElementById('push-image').value = item.image || '';
             updateLivePreview();
             window.scrollTo({ top: 0, behavior: 'smooth' });
             showToast('Campanha carregada no editor!', 'info');
@@ -1237,13 +1264,7 @@
         }
 
         // --- SETTINGS ---
-        function saveSettings(e) {
-            e.preventDefault();
-            localStorage.setItem('kp_url', document.getElementById('cfg-url').value.trim());
-            sessionStorage.setItem('kp_senha', document.getElementById('cfg-senha').value);
-            showToast('Conexão salva!');
-        }
-
+        
         // --- CHART.JS SETUP ---
         function initChart() {
             const ctx = document.getElementById('pushChart').getContext('2d');
