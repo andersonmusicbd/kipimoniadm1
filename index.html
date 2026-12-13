@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PulseAdmin - Gestão de Push & ADMs</title>
+    <title>Painel Kipimoni - Push</title>
     
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -377,20 +377,20 @@
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
                                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Segmentação de Público</label>
-                                        <select id="push-segment" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none">
-                                            <option value="Todos os Usuários">Todos os Usuários (148.920)</option>
-                                            <option value="Apenas iOS">Apenas iOS (82.400)</option>
-                                            <option value="Apenas Android">Apenas Android (66.520)</option>
-                                            <option value="Plano Premium">Assinantes Premium (24.150)</option>
-                                            <option value="Usuários Inativos (30d)">Inativos há +30 dias (19.800)</option>
+                                        <select id="push-segment" onchange="document.getElementById('push-uid-box').classList.toggle('hidden', this.value!=='Usuário específico')" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none">
+                                            <option value="Todos os Usuários">Todos os usuários do app</option>
+                                            <option value="Usuário específico">Um usuário (user_id)</option>
                                         </select>
+                                        <div id="push-uid-box" class="hidden mt-2">
+                                            <input type="text" id="push-uid" placeholder="user_id (da tabela fcm_tokens)" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl font-mono outline-none">
+                                        </div>
                                     </div>
 
                                     <div>
                                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Deep Link / URL de Destino</label>
                                         <div class="relative">
                                             <i data-lucide="link" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                                            <input type="text" id="push-url" placeholder="app://promocoes/verao"
+                                            <input type="text" id="push-url" disabled placeholder="ainda não suportado"
                                                 class="w-full pl-9 pr-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none">
                                         </div>
                                     </div>
@@ -632,27 +632,19 @@
                     </div>
 
                     <form onsubmit="saveSettings(event)" class="space-y-6">
-                        <!-- API Credentials Card -->
+                        <!-- Conexão Supabase -->
                         <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
                             <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                                 <i data-lucide="key-round" class="w-4 h-4 text-primary-500"></i>
-                                Credenciais de Push (FCM & APNs)
+                                Conexão com o Supabase
                             </h2>
-                            
                             <div>
-                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Firebase Server Key (Android / Web)</label>
-                                <input type="password" value="AIzaSyD-9876543210mockFirebaseKeyPulseAdmin" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-mono">
+                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">URL da Edge Function</label>
+                                <input type="text" id="cfg-url" value="https://mgthsqlwteiulwargzwr.supabase.co/functions/v1/super-responder" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-mono">
                             </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Apple Team ID (APNs)</label>
-                                    <input type="text" value="8X92KLMN4P" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-mono">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Bundle ID do Aplicativo</label>
-                                    <input type="text" value="br.com.meuapp.mobile" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-mono">
-                                </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Senha do admin (ADMIN_SECRET)</label>
+                                <input type="password" id="cfg-senha" autocomplete="off" placeholder="Fica só nesta aba, apaga ao fechar" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-mono">
                             </div>
                         </div>
 
@@ -754,63 +746,7 @@
     <!-- ========================================== -->
     <script>
         // --- INITIAL MOCK STATE ---
-        let pushNotifications = [
-            {
-                id: 101,
-                title: "🔥 Cashback em Dobro no App!",
-                body: "Aproveite 20% de cashback em todas as compras feitas até às 23h59.",
-                segment: "Todos os Usuários",
-                url: "app://cashback",
-                status: "Enviada",
-                delivered: "146.810",
-                ctr: "21,4%",
-                date: "08/12/2026 14:30"
-            },
-            {
-                id: 102,
-                title: "🚀 Nova Atualização Disponível",
-                body: "Atualize seu app para conferir o novo modo escuro e pagamentos via Pix instantâneo.",
-                segment: "Apenas iOS",
-                url: "app://update",
-                status: "Enviada",
-                delivered: "81.900",
-                ctr: "17,8%",
-                date: "07/12/2026 10:00"
-            },
-            {
-                id: 103,
-                title: "🎁 Cupom Exclusivo VIP",
-                body: "Você ganhou R$ 30 de desconto na sua próxima assinatura anual.",
-                segment: "Plano Premium",
-                url: "app://vip",
-                status: "Agendada",
-                delivered: "-",
-                ctr: "-",
-                date: "10/12/2026 09:00"
-            },
-            {
-                id: 104,
-                title: "Sentimos sua falta 💙",
-                body: "Volte hoje e resgate 500 pontos bônus na sua carteira.",
-                segment: "Usuários Inativos (30d)",
-                url: "app://rewards",
-                status: "Agendada",
-                delivered: "-",
-                ctr: "-",
-                date: "11/12/2026 18:00"
-            },
-            {
-                id: 105,
-                title: "Alerta de Manutenção Programada",
-                body: "Nossos servidores passarão por melhorias neste domingo às 03h.",
-                segment: "Apenas Android",
-                url: "app://status",
-                status: "Falha",
-                delivered: "0",
-                ctr: "0%",
-                date: "05/12/2026 22:15"
-            }
-        ];
+        let pushNotifications = [];
 
         let adminsList = [
             { id: 1, name: "Rafael Mendes", email: "rafael.mendes@pulseapp.com.br", role: "Super Admin", status: "Ativo", lastAccess: "Agora mesmo" },
@@ -832,6 +768,8 @@
         // --- INITIALIZATION ---
         document.addEventListener("DOMContentLoaded", () => {
             lucide.createIcons();
+            if (localStorage.getItem("kp_url")) document.getElementById("cfg-url").value = localStorage.getItem("kp_url");
+            if (sessionStorage.getItem("kp_senha")) document.getElementById("cfg-senha").value = sessionStorage.getItem("kp_senha");
             renderPushTable();
             renderAdminsTable();
             renderActivityLogs();
@@ -964,58 +902,60 @@
             lucide.createIcons({ root: btn });
         }
 
-        function handlePushSubmit(e) {
+        async function handlePushSubmit(e) {
             e.preventDefault();
             const title = document.getElementById('push-title').value.trim();
             const body = document.getElementById('push-body').value.trim();
             const segment = document.getElementById('push-segment').value;
-            const url = document.getElementById('push-url').value.trim() || "app://home";
+            const uid = document.getElementById('push-uid').value.trim();
             const scheduleType = document.querySelector('input[name="scheduleType"]:checked').value;
-            const dtValue = document.getElementById('push-datetime').value;
 
-            const now = new Date();
-            let formattedDate = now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-            let status = "Enviada";
-            let delivered = "148.100";
-            let ctr = "19,2%";
-
-            if (scheduleType === 'later' && dtValue) {
-                const d = new Date(dtValue);
-                formattedDate = d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-                status = "Agendada";
-                delivered = "-";
-                ctr = "-";
+            if (scheduleType === 'later') {
+                showToast('Agendamento ainda não está ligado. Falta criar a tabela e o pg_cron.', 'info');
+                return;
+            }
+            if (segment === 'Usuário específico' && !uid) {
+                showToast('Informe o user_id.', 'info');
+                return;
+            }
+            const url = localStorage.getItem('kp_url') || document.getElementById('cfg-url').value.trim();
+            const senha = sessionStorage.getItem('kp_senha') || document.getElementById('cfg-senha').value;
+            if (!url || !senha) {
+                showToast('Preencha URL e senha em Configurações e clique em Salvar.', 'info');
+                switchTab('settings');
+                return;
             }
 
-            const newPush = {
-                id: Date.now(),
-                title,
-                body,
-                segment,
-                url,
-                status,
-                delivered,
-                ctr,
-                date: formattedDate
-            };
+            const btn = document.getElementById('push-submit-btn');
+            btn.disabled = true;
+            let status = 'Falha', delivered = '0', ctr = '-';
+            try {
+                const r = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-admin-key': senha },
+                    body: JSON.stringify({ title, body, user_id: segment === 'Usuário específico' ? uid : undefined })
+                });
+                const j = await r.json().catch(() => ({}));
+                if (r.ok) {
+                    status = j.enviados > 0 ? 'Enviada' : 'Falha';
+                    delivered = String(j.enviados ?? 0);
+                    showToast(`Enviadas: ${j.enviados} | Falhas: ${j.falhas}`, j.enviados > 0 ? 'success' : 'info');
+                } else {
+                    showToast(r.status === 401 ? 'Senha incorreta.' : 'Erro: ' + (j.erro || r.status), 'info');
+                }
+            } catch (err) {
+                showToast('Não foi possível conectar: ' + err, 'info');
+            }
+            btn.disabled = false;
 
-            pushNotifications.unshift(newPush);
-            
-            // Add to audit log
-            activityLogs.unshift({
-                user: "Rafael Mendes",
-                action: `${status === 'Agendada' ? 'agendou' : 'disparou'} push '${title}'`,
-                time: "Agora mesmo",
-                icon: status === 'Agendada' ? "calendar" : "send",
-                color: "text-primary-600 bg-primary-50 dark:bg-primary-500/10"
+            const now = new Date();
+            pushNotifications.unshift({
+                id: Date.now(), title, body, segment, url: '-', status, delivered, ctr,
+                date: now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
             });
-
             renderPushTable();
-            renderActivityLogs();
             updateCounters();
-            resetPushForm();
-
-            showToast(status === 'Agendada' ? 'Notificação agendada com sucesso!' : 'Notificação enviada para a fila FCM/APNs!');
+            if (status === 'Enviada') resetPushForm();
         }
 
         function resetPushForm() {
@@ -1299,7 +1239,9 @@
         // --- SETTINGS ---
         function saveSettings(e) {
             e.preventDefault();
-            showToast('Configurações de API e segurança salvas!');
+            localStorage.setItem('kp_url', document.getElementById('cfg-url').value.trim());
+            sessionStorage.setItem('kp_senha', document.getElementById('cfg-senha').value);
+            showToast('Conexão salva!');
         }
 
         // --- CHART.JS SETUP ---
