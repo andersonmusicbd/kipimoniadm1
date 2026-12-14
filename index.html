@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="light">
+<html lang="pt-PT" class="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Painel Kipimoni - Push</title>
-    
+
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -36,13 +36,12 @@
 
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    
+
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 
     <style>
-        /* Custom Scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -58,7 +57,6 @@
             background: rgba(156, 163, 175, 0.7);
         }
 
-        /* Smartphone Mockup Glassmorphism */
         .phone-wallpaper {
             background: linear-gradient(135deg, #1e1b4b 0%, #312e81 40%, #4f46e5 100%);
         }
@@ -71,7 +69,6 @@
             background: rgba(30, 41, 59, 0.85);
         }
 
-        /* Toast Animation */
         @keyframes slideInRight {
             from { transform: translateX(100%); opacity: 0; }
             to { transform: translateX(0); opacity: 1; }
@@ -101,14 +98,14 @@
         <form onsubmit="handleLogin(event)" class="w-full max-w-sm bg-white dark:bg-slate-900 p-7 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl space-y-4">
             <div class="text-center">
                 <h1 class="text-xl font-bold text-slate-900 dark:text-white">Painel Kipimoni</h1>
-                <p class="text-sm text-slate-500 mt-1">Entre com sua conta de administrador</p>
+                <p class="text-sm text-slate-500 mt-1">Inicie sessão com a sua conta de administrador</p>
             </div>
             <div>
                 <label class="block text-xs font-semibold mb-1.5">E-mail</label>
                 <input id="login-email" type="email" required autocomplete="username" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:border-primary-500">
             </div>
             <div>
-                <label class="block text-xs font-semibold mb-1.5">Senha</label>
+                <label class="block text-xs font-semibold mb-1.5">Palavra-passe</label>
                 <input id="login-senha" type="password" required autocomplete="current-password" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:border-primary-500">
             </div>
             <p id="login-erro" class="text-xs text-red-600 hidden"></p>
@@ -117,18 +114,17 @@
     </div>
 
     <div id="app-root" class="hidden h-screen overflow-hidden">
-        
+
         <!-- SIDEBAR -->
         <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 transform -translate-x-full lg:translate-x-0 lg:static lg:inset-0 transition-transform duration-300 ease-in-out flex flex-col">
-            <!-- Brand Logo -->
             <div class="h-16 flex items-center justify-between px-6 border-b border-slate-200 dark:border-slate-800">
                 <div class="flex items-center gap-3">
                     <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-primary-600 to-indigo-400 flex items-center justify-center text-white shadow-md shadow-primary-500/20">
                         <i data-lucide="bell-ring" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <span class="font-bold text-lg tracking-tight text-slate-900 dark:text-white">Pulse<span class="text-primary-600 dark:text-primary-500">Admin</span></span>
-                        <span class="block text-[10px] font-medium text-slate-400 uppercase tracking-wider -mt-1">Mobile Console</span>
+                        <span class="font-bold text-lg tracking-tight text-slate-900 dark:text-white">Kipimoni<span class="text-primary-600 dark:text-primary-500">Admin</span></span>
+                        <span class="block text-[10px] font-medium text-slate-400 uppercase tracking-wider -mt-1">Console Web</span>
                     </div>
                 </div>
                 <button onclick="toggleSidebar()" class="lg:hidden text-slate-500 hover:text-slate-700 dark:text-slate-400">
@@ -136,25 +132,36 @@
                 </button>
             </div>
 
-            <!-- Navigation Menu -->
             <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
                 <p class="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Menu</p>
-                
+
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-all">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                        <span>Visão Geral</span>
+                    </div>
+                </button>
+
                 <button onclick="switchTab('push')" id="nav-push" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-all">
                     <div class="flex items-center gap-3">
                         <i data-lucide="send" class="w-5 h-5"></i>
                         <span>Notificações Push</span>
                     </div>
-                    <span id="badge-scheduled" class="hidden px-2 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400">2</span>
+                    <span id="badge-scheduled" class="hidden px-2 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400">0</span>
                 </button>
 
-                </nav>
-
-            </aside>
+                <button onclick="switchTab('admins')" id="nav-admins" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-all">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="shield" class="w-5 h-5"></i>
+                        <span>Administradores</span>
+                    </div>
+                </button>
+            </nav>
+        </aside>
 
         <!-- MAIN CONTENT WRAPPER -->
         <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
-            
+
             <!-- TOP HEADER -->
             <header class="h-16 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-4 sm:px-6 lg:px-8 z-20">
                 <div class="flex items-center gap-4 flex-1">
@@ -162,17 +169,18 @@
                         <i data-lucide="menu" class="w-5 h-5"></i>
                     </button>
 
-                    <!-- Search Bar -->
                     <div class="relative max-w-md w-full hidden sm:block">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="global-search" onkeyup="handleGlobalSearch(this.value)" placeholder="Buscar campanhas, notificações ou ADMs..." 
+                        <input type="text" id="global-search" onkeyup="handleGlobalSearch(this.value)" placeholder="Pesquisar campanhas, mensagens ou administradores..."
                             class="w-full pl-10 pr-4 py-2 text-sm bg-slate-100 dark:bg-slate-800 border-transparent focus:border-primary-500 focus:bg-white dark:focus:bg-slate-900 rounded-xl outline-none transition-all border">
                     </div>
                 </div>
 
-                <!-- Right Header Actions -->
                 <div class="flex items-center gap-3 sm:gap-4">
-                    <!-- Push Server Status Indicator -->
+                    <button onclick="refreshAllRealData()" title="Atualizar dados reais" class="p-2.5 rounded-xl text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                        <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                    </button>
+
                     <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20">
                         <span class="relative flex h-2.5 w-2.5">
                             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -181,13 +189,11 @@
                         <span class="text-xs font-medium text-emerald-700 dark:text-emerald-400">Conectado ao Supabase</span>
                     </div>
 
-                    <!-- Theme Toggle -->
                     <button onclick="toggleDarkMode()" title="Alternar Tema" class="p-2.5 rounded-xl text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
                         <i data-lucide="moon" id="theme-icon-dark" class="w-5 h-5 block dark:hidden"></i>
                         <i data-lucide="sun" id="theme-icon-light" class="w-5 h-5 hidden dark:block text-amber-400"></i>
                     </button>
 
-                    <!-- Logged Admin Profile -->
                     <div class="flex items-center gap-3 pl-3 border-l border-slate-200 dark:border-slate-800">
                         <div class="text-right hidden sm:block">
                             <p id="user-email" class="text-sm font-semibold text-slate-800 dark:text-white leading-none">-</p>
@@ -200,16 +206,15 @@
 
             <!-- MAIN SCROLLABLE AREA -->
             <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-                
+
                 <!-- ========================================== -->
-                <!-- TAB 1: VISÃO GERAL (DASHBOARD)             -->
+                <!-- TAB 1: VISÃO GERAL (DADOS REAIS)           -->
                 <!-- ========================================== -->
-                <section id="tab-dashboard" class="tab-content space-y-6">
-                    <!-- Header Title & Quick Action -->
+                <section id="tab-dashboard" class="tab-content hidden space-y-6">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
                             <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Visão Geral</h1>
-                            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Acompanhe o desempenho das suas notificações push e equipe.</p>
+                            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Métricas reais obtidas diretamente das tabelas do Kipimoni no Supabase.</p>
                         </div>
                         <button onclick="switchTab('push')" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-xl shadow-sm shadow-primary-600/20 transition-all">
                             <i data-lucide="plus" class="w-4 h-4"></i>
@@ -219,91 +224,66 @@
 
                     <!-- KPI Cards Grid -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6">
-                        <!-- KPI 1 -->
                         <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
                             <div class="flex items-center justify-between">
-                                <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Usuários Ativos (MAU)</span>
+                                <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Push Ativos (fcm_tokens)</span>
                                 <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                                    <i data-lucide="bell" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4 flex items-baseline justify-between">
+                                <h3 id="kpi-push-opted" class="text-2xl font-bold text-slate-900 dark:text-white">0</h3>
+                            </div>
+                            <p id="kpi-push-sub" class="text-xs text-slate-400 mt-1">Utilizadores/dispositivos com token registado</p>
+                        </div>
+
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Contas Registadas</span>
+                                <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
                                     <i data-lucide="users" class="w-5 h-5"></i>
                                 </div>
                             </div>
                             <div class="mt-4 flex items-baseline justify-between">
-                                <h3 class="text-2xl font-bold text-slate-900 dark:text-white">148.920</h3>
-                                <span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 rounded-full">
-                                    <i data-lucide="trending-up" class="w-3 h-3"></i> +12,4%
-                                </span>
+                                <h3 id="kpi-total-users" class="text-2xl font-bold text-slate-900 dark:text-white">0</h3>
                             </div>
-                            <p class="text-xs text-slate-400 mt-1">84% com permissão de push ativa</p>
+                            <p class="text-xs text-slate-400 mt-1">Registos na tabela dados_usuario</p>
                         </div>
 
-                        <!-- KPI 2 -->
                         <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
                             <div class="flex items-center justify-between">
-                                <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Push Enviados (Mês)</span>
-                                <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                                <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Push Enviados (Histórico)</span>
+                                <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
                                     <i data-lucide="send" class="w-5 h-5"></i>
                                 </div>
                             </div>
                             <div class="mt-4 flex items-baseline justify-between">
-                                <h3 id="kpi-total-sent" class="text-2xl font-bold text-slate-900 dark:text-white">392.450</h3>
-                                <span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 rounded-full">
-                                    <i data-lucide="trending-up" class="w-3 h-3"></i> +8,1%
-                                </span>
+                                <h3 id="kpi-total-sent" class="text-2xl font-bold text-slate-900 dark:text-white">0</h3>
                             </div>
-                            <p class="text-xs text-slate-400 mt-1">Taxa de entrega média de 98,7%</p>
+                            <p id="kpi-ctr-note" class="text-xs text-slate-400 mt-1">Sem rastreio de abertura no app ainda</p>
                         </div>
 
-                        <!-- KPI 3 -->
                         <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
                             <div class="flex items-center justify-between">
-                                <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Taxa de Abertura (CTR)</span>
-                                <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-                                    <i data-lucide="mouse-pointer-click" class="w-5 h-5"></i>
-                                </div>
-                            </div>
-                            <div class="mt-4 flex items-baseline justify-between">
-                                <h3 class="text-2xl font-bold text-slate-900 dark:text-white">18,6%</h3>
-                                <span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 rounded-full">
-                                    <i data-lucide="trending-up" class="w-3 h-3"></i> +2,3%
-                                </span>
-                            </div>
-                            <p class="text-xs text-slate-400 mt-1">Média do setor: 11,2%</p>
-                        </div>
-
-                        <!-- KPI 4 -->
-                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
-                            <div class="flex items-center justify-between">
-                                <span class="text-sm font-medium text-slate-500 dark:text-slate-400">ADMs Ativos</span>
+                                <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Administradores</span>
                                 <div class="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center">
                                     <i data-lucide="shield" class="w-5 h-5"></i>
                                 </div>
                             </div>
                             <div class="mt-4 flex items-baseline justify-between">
-                                <h3 id="kpi-active-admins" class="text-2xl font-bold text-slate-900 dark:text-white">4</h3>
-                                <span class="text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">
-                                    2FA Ativo
-                                </span>
+                                <h3 id="kpi-active-admins" class="text-2xl font-bold text-slate-900 dark:text-white">0</h3>
                             </div>
-                            <p class="text-xs text-slate-400 mt-1">Último login há 12 minutos</p>
+                            <p class="text-xs text-slate-400 mt-1">Contas autorizadas na tabela admins</p>
                         </div>
                     </div>
 
                     <!-- Chart & Recent Activity Grid -->
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                        <!-- Chart Container -->
                         <div class="lg:col-span-2 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
                                 <div>
-                                    <h2 class="text-base font-bold text-slate-900 dark:text-white">Desempenho de Envios (Últimos 7 dias)</h2>
-                                    <p class="text-xs text-slate-500 dark:text-slate-400">Comparativo entre notificações entregues e abertas</p>
-                                </div>
-                                <div class="flex items-center gap-4 text-xs">
-                                    <span class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-                                        <span class="w-2.5 h-2.5 rounded-full bg-primary-600"></span> Enviadas
-                                    </span>
-                                    <span class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-                                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Abertas
-                                    </span>
+                                    <h2 class="text-base font-bold text-slate-900 dark:text-white">Envios Registados (Últimos 7 dias)</h2>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">Contagem real a partir das campanhas disparadas no painel</p>
                                 </div>
                             </div>
                             <div class="relative h-72 w-full">
@@ -311,15 +291,12 @@
                             </div>
                         </div>
 
-                        <!-- Audit Log / Recent Activity -->
                         <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col">
                             <div class="flex items-center justify-between mb-4">
                                 <h2 class="text-base font-bold text-slate-900 dark:text-white">Atividade Recente</h2>
-                                <span class="text-xs font-medium text-primary-600 dark:text-primary-400">Log em tempo real</span>
+                                <span class="text-xs font-medium text-primary-600 dark:text-primary-400">Supabase</span>
                             </div>
-                            <div id="activity-log-list" class="space-y-4 overflow-y-auto flex-1 pr-1 max-h-72">
-                                <!-- Populated via JS -->
-                            </div>
+                            <div id="activity-log-list" class="space-y-4 overflow-y-auto flex-1 pr-1 max-h-72"></div>
                         </div>
                     </div>
                 </section>
@@ -328,51 +305,52 @@
                 <!-- TAB 2: NOTIFICAÇÕES PUSH                   -->
                 <!-- ========================================== -->
                 <section id="tab-push" class="tab-content hidden space-y-6">
-                    <div>
-                        <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Notificações Push</h1>
-                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Crie, visualize em tempo real e agende disparos para dispositivos iOS e Android.</p>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Notificações Push</h1>
+                            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Pré-visualize, dispare e consulte o histórico real de notificações do Kipimoni.</p>
+                        </div>
+                        <p id="push-tokens-summary" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                            Tokens registados: a carregar...
+                        </p>
                     </div>
 
-                    <!-- Composer + Live Smartphone Preview -->
                     <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-                        
+
                         <!-- Left: Push Creation Form (7 cols) -->
                         <div class="xl:col-span-7 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
                             <h2 class="text-base font-bold text-slate-900 dark:text-white mb-5 flex items-center gap-2">
                                 <i data-lucide="sparkles" class="w-4 h-4 text-primary-500"></i>
-                                Compor Nova Campanha Push
+                                Compor Nova Notificação
                             </h2>
 
                             <form id="push-form" onsubmit="handlePushSubmit(event)" class="space-y-4">
-                                <!-- Title -->
                                 <div>
                                     <div class="flex justify-between mb-1.5">
                                         <label class="text-xs font-semibold text-slate-700 dark:text-slate-300">Título da Notificação *</label>
                                         <span id="title-counter" class="text-xs text-slate-400">0/50</span>
                                     </div>
-                                    <input type="text" id="push-title" maxlength="50" required placeholder="Ex: ⚡ Oferta Relâmpago! 40% OFF hoje"
+                                    <input type="text" id="push-title" maxlength="50" required placeholder="Ex: Hora de rever os gastos de hoje no Kipimoni"
                                         oninput="updateLivePreview()"
                                         class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all">
                                 </div>
 
-                                <!-- Body Message -->
                                 <div>
                                     <div class="flex justify-between mb-1.5">
                                         <label class="text-xs font-semibold text-slate-700 dark:text-slate-300">Mensagem / Corpo *</label>
                                         <span id="body-counter" class="text-xs text-slate-400">0/140</span>
                                     </div>
-                                    <textarea id="push-body" rows="3" maxlength="140" required placeholder="Digite o texto principal que aparecerá na tela bloqueada do usuário..."
+                                    <textarea id="push-body" rows="3" maxlength="140" required placeholder="Digite o texto que aparecerá no dispositivo do utilizador..."
                                         oninput="updateLivePreview()"
                                         class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all resize-none"></textarea>
                                 </div>
 
-                                <!-- Audience & Deep Link -->
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
-                                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Segmentação de Público</label>
+                                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Destinatário</label>
                                         <select id="push-segment" onchange="document.getElementById('push-uid-box').classList.toggle('hidden', this.value!=='Usuário específico')" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none">
-                                            <option value="Todos os Usuários">Todos os usuários do app</option>
-                                            <option value="Usuário específico">Um usuário (user_id)</option>
+                                            <option value="Todos os Usuários">Todos os utilizadores com token</option>
+                                            <option value="Usuário específico">Um utilizador (user_id)</option>
                                         </select>
                                         <div id="push-uid-box" class="hidden mt-2">
                                             <input type="text" id="push-uid" placeholder="user_id (da tabela fcm_tokens)" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl font-mono outline-none">
@@ -386,11 +364,10 @@
                                             <input type="url" id="push-image" oninput="updateLivePreview()" placeholder="https://.../banner.jpg"
                                                 class="w-full pl-9 pr-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none">
                                         </div>
-                                        <p class="text-[11px] text-slate-400 mt-1">Link público https, JPG ou PNG, de preferência abaixo de 1 MB. Vazio = só o ícone do app.</p>
+                                        <p class="text-[11px] text-slate-400 mt-1">URL HTTPS pública. Se deixar vazio, envia apenas texto e ícone.</p>
                                     </div>
                                 </div>
 
-                                <!-- Scheduling Options -->
                                 <div class="pt-2">
                                     <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Quando enviar?</label>
                                     <div class="grid grid-cols-2 gap-3">
@@ -411,13 +388,11 @@
                                         </label>
                                     </div>
 
-                                    <!-- Date/Time Picker (Hidden by default) -->
                                     <div id="schedule-datetime-box" class="hidden mt-3">
                                         <input type="datetime-local" id="push-datetime" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:border-primary-500 outline-none">
                                     </div>
                                 </div>
 
-                                <!-- Submit Button -->
                                 <div class="pt-3 flex items-center justify-end gap-3">
                                     <button type="button" onclick="resetPushForm()" class="px-4 py-2.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors">
                                         Limpar
@@ -434,23 +409,18 @@
                         <div class="xl:col-span-5 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col items-center">
                             <div class="w-full flex items-center justify-between mb-4">
                                 <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Pré-visualização ao Vivo</span>
-                                <!-- OS Switcher for Preview -->
                                 <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-1">
                                     <button type="button" onclick="setPreviewOS('ios')" id="btn-os-ios" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition-all">iOS</button>
                                     <button type="button" onclick="setPreviewOS('android')" id="btn-os-android" class="px-2.5 py-1 text-xs font-semibold rounded-md text-slate-500 dark:text-slate-400 transition-all">Android</button>
                                 </div>
                             </div>
 
-                            <!-- Smartphone Frame -->
                             <div class="w-[290px] h-[510px] rounded-[42px] p-3 bg-slate-900 shadow-2xl border-[4px] border-slate-800 relative">
-                                <!-- Dynamic Island / Notch -->
                                 <div id="phone-notch" class="w-24 h-5 bg-black rounded-full mx-auto absolute top-5 left-1/2 -translate-x-1/2 z-20 flex items-center justify-end px-2">
                                     <span class="w-2 h-2 rounded-full bg-indigo-950 border border-indigo-800"></span>
                                 </div>
 
-                                <!-- Screen Content -->
                                 <div class="w-full h-full rounded-[32px] phone-wallpaper overflow-hidden flex flex-col justify-between p-4 relative text-white">
-                                    <!-- Status Bar -->
                                     <div class="flex items-center justify-between text-[11px] font-semibold px-2 pt-1 opacity-90">
                                         <span>09:41</span>
                                         <div class="flex items-center gap-1.5">
@@ -459,13 +429,11 @@
                                         </div>
                                     </div>
 
-                                    <!-- Lockscreen Clock -->
                                     <div class="text-center mt-6">
-                                        <p class="text-xs font-medium text-indigo-200">Quarta-feira, 9 de Dezembro</p>
+                                        <p class="text-xs font-medium text-indigo-200">Kipimoni</p>
                                         <p class="text-5xl font-light tracking-tight mt-0.5">09:41</p>
                                     </div>
 
-                                    <!-- Push Notification Banner Card -->
                                     <div class="my-auto">
                                         <div id="preview-card" class="ios-notification rounded-2xl p-3.5 shadow-lg border border-white/20 text-slate-900 dark:text-white transition-all duration-200">
                                             <div class="flex items-center justify-between mb-1.5">
@@ -473,21 +441,20 @@
                                                     <div class="w-5 h-5 rounded-md bg-primary-600 flex items-center justify-center text-white">
                                                         <i data-lucide="bell-ring" class="w-3 h-3"></i>
                                                     </div>
-                                                    <span class="text-[11px] font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300">MEU APP</span>
+                                                    <span class="text-[11px] font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300">KIPIMONI</span>
                                                 </div>
                                                 <span class="text-[10px] text-slate-500 dark:text-slate-400">agora</span>
                                             </div>
                                             <h4 id="preview-title" class="text-xs font-bold leading-snug text-slate-900 dark:text-white">
-                                                ⚡ Oferta Relâmpago! 40% OFF hoje
+                                                Hora de rever os gastos de hoje no Kipimoni
                                             </h4>
                                             <p id="preview-body" class="text-[11px] text-slate-600 dark:text-slate-300 mt-1 leading-relaxed break-words">
-                                                Sua mensagem aparecerá exatamente aqui na tela bloqueada do dispositivo.
+                                                A sua mensagem aparecerá aqui no dispositivo do utilizador.
                                             </p>
                                             <img id="preview-image" class="hidden mt-2 w-full max-h-32 object-cover rounded-lg" alt="" onerror="this.classList.add('hidden')">
                                         </div>
                                     </div>
 
-                                    <!-- Lockscreen Bottom Actions -->
                                     <div class="flex items-center justify-between px-4 pb-2 opacity-80">
                                         <div class="w-8 h-8 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center">
                                             <i data-lucide="flashlight" class="w-4 h-4"></i>
@@ -505,10 +472,10 @@
                     <!-- History Table -->
                     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
                         <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <h2 class="text-base font-bold text-slate-900 dark:text-white">Histórico & Agendamentos</h2>
+                            <h2 class="text-base font-bold text-slate-900 dark:text-white">Histórico de Disparos</h2>
                             <div class="flex items-center gap-2">
                                 <select id="push-status-filter" onchange="renderPushTable()" class="px-3 py-1.5 text-xs font-medium bg-slate-100 dark:bg-slate-800 border-none rounded-lg outline-none">
-                                    <option value="ALL">Todos os Status</option>
+                                    <option value="ALL">Todos os Estados</option>
                                     <option value="Enviada">Enviadas</option>
                                     <option value="Agendada">Agendadas</option>
                                     <option value="Falha">Com Falha</option>
@@ -520,155 +487,82 @@
                             <table class="w-full text-left border-collapse">
                                 <thead>
                                     <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-slate-50/50 dark:bg-slate-800/40">
-                                        <th class="py-3.5 px-5">Campanha / Mensagem</th>
-                                        <th class="py-3.5 px-4">Público</th>
-                                        <th class="py-3.5 px-4">Status</th>
-                                        <th class="py-3.5 px-4">Entrega / Abertura</th>
+                                        <th class="py-3.5 px-5">Notificação</th>
+                                        <th class="py-3.5 px-4">Destino</th>
+                                        <th class="py-3.5 px-4">Estado</th>
+                                        <th class="py-3.5 px-4">Enviadas / Falhas</th>
                                         <th class="py-3.5 px-4">Data / Hora</th>
                                         <th class="py-3.5 px-5 text-right">Ações</th>
                                     </tr>
                                 </thead>
-                                <tbody id="push-table-body" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
-                                    <!-- Populated via JS -->
-                                </tbody>
+                                <tbody id="push-table-body" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm"></tbody>
                             </table>
                         </div>
                     </div>
                 </section>
 
                 <!-- ========================================== -->
-                <!-- TAB 3: ADMINISTRADORES (ADMs)              -->
+                <!-- TAB 3: ADMINISTRADORES                     -->
                 <!-- ========================================== -->
                 <section id="tab-admins" class="tab-content hidden space-y-6">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
-                            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Administradores (ADMs)</h1>
-                            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Gerencie membros da equipe, níveis de acesso e segurança.</p>
+                            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Administradores</h1>
+                            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Contas registadas na tabela <code class="text-xs">admins</code> do Supabase.</p>
                         </div>
                         <button onclick="openAdminModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-xl shadow-sm transition-all">
                             <i data-lucide="user-plus" class="w-4 h-4"></i>
-                            <span>Adicionar ADM</span>
+                            <span>Registar ADM</span>
                         </button>
                     </div>
 
-                    <!-- Admins Table Card -->
                     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse">
                                 <thead>
                                     <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-slate-50/50 dark:bg-slate-800/40">
-                                        <th class="py-3.5 px-5">Administrador</th>
-                                        <th class="py-3.5 px-4">Cargo / Nível</th>
-                                        <th class="py-3.5 px-4">Status</th>
-                                        <th class="py-3.5 px-4">Último Acesso</th>
-                                        <th class="py-3.5 px-5 text-right">Gerenciar</th>
+                                        <th class="py-3.5 px-5">User ID / Conta</th>
+                                        <th class="py-3.5 px-4">Cargo</th>
+                                        <th class="py-3.5 px-4">Adicionado em</th>
                                     </tr>
                                 </thead>
-                                <tbody id="admins-table-body" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
-                                    <!-- Populated via JS -->
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <!-- Role Permissions Matrix -->
-                    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
-                        <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">Matriz de Permissões por Cargo</h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Resumo visual das capacidades de cada perfil administrativo.</p>
-                        
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-xs text-left">
-                                <thead>
-                                    <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500">
-                                        <th class="py-2.5 px-4 font-semibold">Funcionalidade</th>
-                                        <th class="py-2.5 px-4 font-semibold text-center text-primary-600 dark:text-primary-400">Super Admin</th>
-                                        <th class="py-2.5 px-4 font-semibold text-center text-amber-600 dark:text-amber-400">Editor de Conteúdo</th>
-                                        <th class="py-2.5 px-4 font-semibold text-center text-slate-600 dark:text-slate-300">Analista</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-100 dark:divide-slate-800/60">
-                                    <tr>
-                                        <td class="py-3 px-4 font-medium">Visualizar Métricas e Relatórios</td>
-                                        <td class="py-3 px-4 text-center text-emerald-500"><i data-lucide="check-circle-2" class="w-4 h-4 inline"></i></td>
-                                        <td class="py-3 px-4 text-center text-emerald-500"><i data-lucide="check-circle-2" class="w-4 h-4 inline"></i></td>
-                                        <td class="py-3 px-4 text-center text-emerald-500"><i data-lucide="check-circle-2" class="w-4 h-4 inline"></i></td>
-                                    </tr>
-                                    <tr>
-                                        <td class="py-3 px-4 font-medium">Criar e Disparar Notificações Push</td>
-                                        <td class="py-3 px-4 text-center text-emerald-500"><i data-lucide="check-circle-2" class="w-4 h-4 inline"></i></td>
-                                        <td class="py-3 px-4 text-center text-emerald-500"><i data-lucide="check-circle-2" class="w-4 h-4 inline"></i></td>
-                                        <td class="py-3 px-4 text-center text-slate-300 dark:text-slate-600"><i data-lucide="minus-circle" class="w-4 h-4 inline"></i></td>
-                                    </tr>
-                                    <tr>
-                                        <td class="py-3 px-4 font-medium">Gerenciar Administradores (ADMs)</td>
-                                        <td class="py-3 px-4 text-center text-emerald-500"><i data-lucide="check-circle-2" class="w-4 h-4 inline"></i></td>
-                                        <td class="py-3 px-4 text-center text-slate-300 dark:text-slate-600"><i data-lucide="minus-circle" class="w-4 h-4 inline"></i></td>
-                                        <td class="py-3 px-4 text-center text-slate-300 dark:text-slate-600"><i data-lucide="minus-circle" class="w-4 h-4 inline"></i></td>
-                                    </tr>
-                                    <tr>
-                                        <td class="py-3 px-4 font-medium">Alterar Chaves API (FCM / APNs)</td>
-                                        <td class="py-3 px-4 text-center text-emerald-500"><i data-lucide="check-circle-2" class="w-4 h-4 inline"></i></td>
-                                        <td class="py-3 px-4 text-center text-slate-300 dark:text-slate-600"><i data-lucide="minus-circle" class="w-4 h-4 inline"></i></td>
-                                        <td class="py-3 px-4 text-center text-slate-300 dark:text-slate-600"><i data-lucide="minus-circle" class="w-4 h-4 inline"></i></td>
-                                    </tr>
-                                </tbody>
+                                <tbody id="admins-table-body" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm"></tbody>
                             </table>
                         </div>
                     </div>
                 </section>
 
-                <!-- ========================================== -->
-                <!-- TAB 4: CONFIGURAÇÕES                       -->
-                <!-- ========================================== -->
-                
-
             </main>
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- MODAL: ADICIONAR / EDITAR ADMINISTRADOR    -->
-    <!-- ========================================== -->
+    <!-- MODAL: REGISTAR ADM -->
     <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl transform transition-all">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
             <div class="flex items-center justify-between mb-4">
-                <h3 id="modal-admin-title" class="text-lg font-bold text-slate-900 dark:text-white">Novo Administrador</h3>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white">Registar Administrador</h3>
                 <button onclick="closeAdminModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
             <form id="admin-form" onsubmit="handleAdminSave(event)" class="space-y-4">
-                <input type="hidden" id="admin-edit-id">
-                
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Nome Completo *</label>
-                    <input type="text" id="admin-name" required placeholder="Ex: Mariana Costa"
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">User ID (Auth UUID) *</label>
+                    <input type="text" id="admin-user-id" required placeholder="00000000-0000-0000-0000-000000000000"
+                        class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-mono outline-none focus:border-primary-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">E-mail (opcional)</label>
+                    <input type="email" id="admin-email" placeholder="admin@kipimoni.com.br"
                         class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:border-primary-500">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">E-mail Corporativo *</label>
-                    <input type="email" id="admin-email" required placeholder="mariana@empresa.com.br"
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Cargo</label>
+                    <input type="text" id="admin-role" value="admin"
                         class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:border-primary-500">
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Cargo / Permissão</label>
-                        <select id="admin-role" class="w-full px-3 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:border-primary-500">
-                            <option value="Super Admin">Super Admin</option>
-                            <option value="Editor de Conteúdo">Editor de Conteúdo</option>
-                            <option value="Analista">Analista</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Status da Conta</label>
-                        <select id="admin-status" class="w-full px-3 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:border-primary-500">
-                            <option value="Ativo">Ativo</option>
-                            <option value="Inativo">Inativo</option>
-                        </select>
-                    </div>
                 </div>
 
                 <div class="pt-4 flex items-center justify-end gap-3 border-t border-slate-100 dark:border-slate-800">
@@ -676,121 +570,189 @@
                         Cancelar
                     </button>
                     <button type="submit" class="px-5 py-2 bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold rounded-xl shadow-sm">
-                        Salvar Administrador
+                        Guardar
                     </button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- JAVASCRIPT LOGIC                           -->
-    <!-- ========================================== -->
     <script>
-        // --- INITIAL MOCK STATE ---
-        let pushNotifications = [];
-
-        let adminsList = [
-            { id: 1, name: "Rafael Mendes", email: "rafael.mendes@pulseapp.com.br", role: "Super Admin", status: "Ativo", lastAccess: "Agora mesmo" },
-            { id: 2, name: "Camila Ferreira", email: "camila.mkt@pulseapp.com.br", role: "Editor de Conteúdo", status: "Ativo", lastAccess: "Hoje, 07:45" },
-            { id: 3, name: "Lucas Almeida", email: "lucas.dados@pulseapp.com.br", role: "Analista", status: "Ativo", lastAccess: "Ontem, 19:20" },
-            { id: 4, name: "Beatriz Souza", email: "beatriz.ops@pulseapp.com.br", role: "Editor de Conteúdo", status: "Ativo", lastAccess: "06/12/2026" },
-            { id: 5, name: "Thiago Rocha", email: "thiago.ext@pulseapp.com.br", role: "Analista", status: "Inativo", lastAccess: "21/11/2026" }
-        ];
-
-        let activityLogs = [
-            { user: "Rafael Mendes", action: "disparou push 'Cashback em Dobro'", time: "Há 15 min", icon: "send", color: "text-primary-600 bg-primary-50 dark:bg-primary-500/10" },
-            { user: "Camila Ferreira", action: "agendou campanha 'Cupom VIP'", time: "Há 1 hora", icon: "calendar", color: "text-amber-600 bg-amber-50 dark:bg-amber-500/10" },
-            { user: "Rafael Mendes", action: "alterou permissão de Lucas Almeida", time: "Há 3 horas", icon: "shield", color: "text-purple-600 bg-purple-50 dark:bg-purple-500/10" },
-            { user: "Sistema (FCM)", action: "renovação automática de token APNs", time: "Ontem", icon: "check-circle", color: "text-emerald-600 bg-emerald-50 dark:bg-emerald-500/10" }
-        ];
-
-        let pushChartInstance = null;
-
-        // --- INITIALIZATION ---
-        document.addEventListener("DOMContentLoaded", () => {
-            lucide.createIcons();
-            iniciarAuth();
-            renderPushTable();
-            renderAdminsTable();
-            renderActivityLogs();
-            initChart();
-            updateCounters();
-        });
-
-
-        // --- AUTENTICAÇÃO (Supabase) ---
         const SUPABASE_URL = "https://mgthsqlwteiulwargzwr.supabase.co";
         const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_XLV-idtiRFkaqEl1VOvEyw_iWWknAy_";
         const FUNCTION_URL = SUPABASE_URL + "/functions/v1/super-responder";
         const sb = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
+        let pushNotifications = [];
+        let adminsList = [];
+        let activityLogs = [];
+        let pushChartInstance = null;
+        let currentSession = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+            initChart();
+            iniciarAuth();
+        });
+
         async function ehAdmin(userId) {
             const { data, error } = await sb.from('admins').select('user_id').eq('user_id', userId).maybeSingle();
             return !error && !!data;
         }
+
         async function mostrarApp(session) {
             if (!(await ehAdmin(session.user.id))) {
                 await sb.auth.signOut();
                 mostrarLogin('Esta conta não tem permissão de administrador.');
                 return;
             }
+            currentSession = session;
             document.getElementById('user-email').textContent = session.user.email;
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('app-root').classList.remove('hidden');
             document.getElementById('app-root').classList.add('flex');
             switchTab('push');
+            await refreshAllRealData();
         }
+
         function mostrarLogin(msg) {
+            currentSession = null;
             document.getElementById('app-root').classList.add('hidden');
             document.getElementById('app-root').classList.remove('flex');
             document.getElementById('login-screen').classList.remove('hidden');
             const e = document.getElementById('login-erro');
-            e.textContent = msg || ''; e.classList.toggle('hidden', !msg);
+            e.textContent = msg || '';
+            e.classList.toggle('hidden', !msg);
         }
+
         async function iniciarAuth() {
             const { data: { session } } = await sb.auth.getSession();
             if (session) mostrarApp(session);
         }
+
         async function handleLogin(e) {
             e.preventDefault();
             const btn = document.getElementById('login-btn');
-            btn.disabled = true; btn.textContent = 'Entrando...';
+            btn.disabled = true;
+            btn.textContent = 'A entrar...';
             const { data, error } = await sb.auth.signInWithPassword({
                 email: document.getElementById('login-email').value.trim(),
                 password: document.getElementById('login-senha').value
             });
-            btn.disabled = false; btn.textContent = 'Entrar';
-            if (error) { mostrarLogin('E-mail ou senha incorretos.'); return; }
+            btn.disabled = false;
+            btn.textContent = 'Entrar';
+            if (error) {
+                mostrarLogin('E-mail ou palavra-passe incorretos.');
+                return;
+            }
             document.getElementById('login-senha').value = '';
             mostrarApp(data.session);
         }
+
         async function logout() {
             await sb.auth.signOut();
             mostrarLogin('');
         }
 
-        // --- NAVIGATION & SIDEBAR ---
-        function switchTab(tabName) {
-            // Hide all tabs
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-            // Show target tab
-            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+        async function refreshAllRealData() {
+            if (!currentSession) return;
 
-            // Update Nav Styling
+            const [tokensRes, usersRes, campaignsRes, adminsRes, logsRes] = await Promise.all([
+                sb.from('fcm_tokens').select('*', { count: 'exact', head: true }),
+                sb.from('dados_usuario').select('*', { count: 'exact', head: true }),
+                sb.from('push_campanhas').select('*').order('created_at', { ascending: false }).limit(50),
+                sb.from('admins').select('*'),
+                sb.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(10)
+            ]);
+
+            const pushOptedCount = !tokensRes.error && typeof tokensRes.count === 'number' ? tokensRes.count : 0;
+            const totalUsersCount = !usersRes.error && typeof usersRes.count === 'number' ? usersRes.count : 0;
+
+            document.getElementById('kpi-push-opted').textContent = pushOptedCount.toLocaleString('pt-PT');
+            document.getElementById('kpi-push-sub').textContent = tokensRes.error
+                ? 'Sem acesso de leitura em fcm_tokens'
+                : 'Dispositivos/utilizadores com token registado';
+
+            document.getElementById('kpi-total-users').textContent = totalUsersCount.toLocaleString('pt-PT');
+
+            document.getElementById('push-tokens-summary').textContent = tokensRes.error
+                ? 'Tokens registados: indisponível'
+                : `Tokens registados: ${pushOptedCount.toLocaleString('pt-PT')}`;
+
+            if (!campaignsRes.error && Array.isArray(campaignsRes.data)) {
+                pushNotifications = campaignsRes.data.map(row => ({
+                    id: row.id,
+                    title: row.title || '',
+                    body: row.body || '',
+                    segment: row.target_user_id ? 'Usuário específico' : 'Todos os Usuários',
+                    targetUserId: row.target_user_id || '',
+                    image: row.image_url || '',
+                    status: row.status || ((row.enviados || 0) > 0 ? 'Enviada' : 'Falha'),
+                    enviados: Number(row.enviados || 0),
+                    falhas: Number(row.falhas || 0),
+                    date: formatDatePt(row.created_at)
+                }));
+            } else {
+                pushNotifications = [];
+            }
+
+            if (!adminsRes.error && Array.isArray(adminsRes.data)) {
+                adminsList = adminsRes.data;
+            } else {
+                adminsList = [];
+            }
+
+            if (!logsRes.error && Array.isArray(logsRes.data)) {
+                activityLogs = logsRes.data.map(l => ({
+                    user: l.actor_email || l.actor_id || 'Admin',
+                    action: l.action || 'ação registada',
+                    time: formatDatePt(l.created_at),
+                    icon: 'activity',
+                    color: 'text-primary-600 bg-primary-50 dark:bg-primary-500/10'
+                }));
+            } else {
+                activityLogs = pushNotifications.slice(0, 6).map(p => ({
+                    user: currentSession.user.email,
+                    action: `disparou "${p.title}" (${p.enviados} enviadas)`,
+                    time: p.date,
+                    icon: 'send',
+                    color: 'text-primary-600 bg-primary-50 dark:bg-primary-500/10'
+                }));
+            }
+
+            updateCounters();
+            renderPushTable(document.getElementById('global-search')?.value || '');
+            renderAdminsTable(document.getElementById('global-search')?.value || '');
+            renderActivityLogs();
+            updateChartFromRealCampaigns(campaignsRes.error ? [] : (campaignsRes.data || []));
+        }
+
+        function formatDatePt(iso) {
+            if (!iso) return '-';
+            const d = new Date(iso);
+            if (Number.isNaN(d.getTime())) return '-';
+            return d.toLocaleDateString('pt-PT') + ' ' + d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`tab-${tabName}`);
+            if (target) target.classList.remove('hidden');
+
             document.querySelectorAll('.nav-item').forEach(btn => {
                 btn.classList.remove('bg-primary-50', 'text-primary-600', 'dark:bg-primary-500/10', 'dark:text-primary-400');
                 btn.classList.add('text-slate-600', 'dark:text-slate-400');
             });
 
             const activeBtn = document.getElementById(`nav-${tabName}`);
-            activeBtn.classList.remove('text-slate-600', 'dark:text-slate-400');
-            activeBtn.classList.add('bg-primary-50', 'text-primary-600', 'dark:bg-primary-500/10', 'dark:text-primary-400');
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600', 'dark:text-slate-400');
+                activeBtn.classList.add('bg-primary-50', 'text-primary-600', 'dark:bg-primary-500/10', 'dark:text-primary-400');
+            }
 
-            // Close mobile sidebar if open
             if (window.innerWidth < 1024) {
                 const sidebar = document.getElementById('sidebar');
-                if (!sidebar.classList.contains('-translate-x-full')) {
+                if (sidebar && !sidebar.classList.contains('-translate-x-full')) {
                     toggleSidebar();
                 }
             }
@@ -803,7 +765,6 @@
             overlay.classList.toggle('hidden');
         }
 
-        // --- DARK MODE ---
         function toggleDarkMode() {
             const html = document.documentElement;
             html.classList.toggle('dark');
@@ -812,11 +773,10 @@
             showToast(`Tema ${isDark ? 'Escuro' : 'Claro'} ativado`, 'info');
         }
 
-        // --- TOAST NOTIFICATIONS ---
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
-            
+
             const styles = {
                 success: 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-emerald-500',
                 error: 'bg-red-600 text-white border-red-400',
@@ -831,7 +791,7 @@
 
             toast.className = `toast-enter pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl border-l-4 ${styles[type] || styles.success}`;
             toast.innerHTML = `
-                <i data-lucide="${icons[type]}" class="w-5 h-5 shrink-0 ${type === 'success' ? 'text-emerald-400 dark:text-emerald-600' : ''}"></i>
+                <i data-lucide="${icons[type] || 'info'}" class="w-5 h-5 shrink-0 ${type === 'success' ? 'text-emerald-400 dark:text-emerald-600' : ''}"></i>
                 <span class="text-xs font-semibold">${message}</span>
             `;
 
@@ -845,19 +805,25 @@
             }, 3200);
         }
 
-        // --- LIVE PREVIEW & PUSH COMPOSER ---
         function updateLivePreview() {
             const titleInput = document.getElementById('push-title').value;
             const bodyInput = document.getElementById('push-body').value;
 
             document.getElementById('title-counter').textContent = `${titleInput.length}/50`;
             document.getElementById('body-counter').textContent = `${bodyInput.length}/140`;
+
             const imgUrl = document.getElementById('push-image').value.trim();
             const imgEl = document.getElementById('preview-image');
-            if (imgUrl) { imgEl.src = imgUrl; imgEl.classList.remove('hidden'); } else { imgEl.classList.add('hidden'); imgEl.removeAttribute('src'); }
+            if (imgUrl) {
+                imgEl.src = imgUrl;
+                imgEl.classList.remove('hidden');
+            } else {
+                imgEl.classList.add('hidden');
+                imgEl.removeAttribute('src');
+            }
 
-            document.getElementById('preview-title').textContent = titleInput.trim() || "⚡ Oferta Relâmpago! 40% OFF hoje";
-            document.getElementById('preview-body').textContent = bodyInput.trim() || "Sua mensagem aparecerá exatamente aqui na tela bloqueada do dispositivo.";
+            document.getElementById('preview-title').textContent = titleInput.trim() || "Hora de rever os gastos de hoje no Kipimoni";
+            document.getElementById('preview-body').textContent = bodyInput.trim() || "A sua mensagem aparecerá aqui no dispositivo do utilizador.";
         }
 
         function setPreviewOS(os) {
@@ -908,16 +874,1247 @@
             const scheduleType = document.querySelector('input[name="scheduleType"]:checked').value;
 
             if (scheduleType === 'later') {
-                showToast('Agendamento ainda não está ligado. Falta criar a tabela e o pg_cron.', 'info');
+                showToast('Agendamento ainda não está ativo no backend (requer tabela e pg_cron).', 'info');
                 return;
             }
             if (segment === 'Usuário específico' && !uid) {
                 showToast('Informe o user_id.', 'info');
                 return;
             }
-            const { data: { session } } = await sb.auth.getSession();
-            if (!session) { showToast('Sessão expirada. Entre novamente.', 'info'); return; }
 
+            const { data: { session } } = await sb.auth.getSession();
+            if (!session) {
+                showToast('Sessão expirada. Entre novamente.', 'info');
+                mostrarLogin('Sessão expirada.');
+                return;
+            }
+
+            const btn = document.getElementById('push-submit-btn');
+            btn.disabled = true;
+
+            let enviados = 0;
+            let falhas = 0;
+            let status = 'Falha';
+
+            try {
+                const r = await fetch(FUNCTION_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + session.access_token
+                    },
+                    body: JSON.stringify({
+                        title,
+                        body,
+                        image: image || undefined,
+                        user_id: segment === 'Usuário específico' ? uid : undefined
+                    })
+                });
+                const j = await r.json().catch(() => ({}));
+                if (r.ok) {
+                    enviados = Number(j.enviados ?? 0);
+                    falhas = Number(j.falhas ?? 0);
+                    status = enviados > 0 ? 'Enviada' : 'Falha';
+                    showToast(`Enviadas: ${enviados} | Falhas: ${falhas}`, enviados > 0 ? 'success' : 'info');
+                } else {
+                    showToast(
+                        r.status === 401 ? 'Sessão inválida. Entre novamente.'
+                            : r.status === 403 ? 'A sua conta não tem permissão de administrador.'
+                            : 'Erro: ' + (j.erro || r.status),
+                        'info'
+                    );
+                }
+            } catch (err) {
+                showToast('Não foi possível conectar: ' + err, 'info');
+            }
+
+            btn.disabled = false;
+
+            const payloadCampaign = {
+                title,
+                body,
+                target_user_id: segment === 'Usuário específico' ? uid : null,
+                image_url: image || null,
+                enviados,
+                falhas,
+                status,
+                criado_por: session.user.id
+            };
+
+            const { error: insertErr } = await sb.from('push_campanhas').insert(payloadCampaign);
+            if (!insertErr) {
+                await sb.from('audit_logs').insert({
+                    actor_id: session.user.id,
+                    actor_email: session.user.email,
+                    action: `disparou "${title}" (${enviados} enviadas, ${falhas} falhas)`
+                }).catch(() => {});
+                await refreshAllRealData();
+            } else {
+                const now = new Date();
+                pushNotifications.unshift({
+                    id: Date.now(),
+                    title,
+                    body,
+                    segment,
+                    image,
+                    status,
+                    enviados,
+                    falhas,
+                    date: now.toLocaleDateString('pt-PT') + ' ' + now.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })
+                });
+                renderPushTable();
+                updateCounters();
+            }
+
+            if (status === 'Enviada') resetPushForm();
+        }
+
+        function resetPushForm() {
+            document.getElementById('push-form').reset();
+            document.getElementById('push-uid-box').classList.add('hidden');
+            toggleScheduleInput(false);
+            updateLivePreview();
+        }
+
+        function renderPushTable(searchQuery = '') {
+            const tbody = document.getElementById('push-table-body');
+            const filter = document.getElementById('push-status-filter').value;
+            tbody.innerHTML = '';
+
+            const filtered = pushNotifications.filter(item => {
+                const matchesStatus = filter === 'ALL' || item.status === filter;
+                const q = searchQuery.toLowerCase();
+                const matchesSearch = item.title.toLowerCase().includes(q) ||
+                    item.body.toLowerCase().includes(q) ||
+                    item.segment.toLowerCase().includes(q);
+                return matchesStatus && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-xs">Nenhuma notificação registada.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(item => {
+                let badgeClass = 'bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400 border-red-200 dark:border-red-500/20';
+                if (item.status === 'Enviada') badgeClass = 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20';
+                if (item.status === 'Agendada') badgeClass = 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400 border-amber-200 dark:border-amber-500/20';
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors";
+                tr.innerHTML = `
+                    <td class="py-3.5 px-5 max-w-xs">
+                        <p class="font-semibold text-slate-900 dark:text-white truncate">${escapeHtml(item.title)}</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHtml(item.body)}</p>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                            ${escapeHtml(item.segment)}
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeClass}">
+                            ${escapeHtml(item.status)}
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-4 text-xs">
+                        <span class="font-semibold text-slate-800 dark:text-slate-200">${item.enviados}</span>
+                        <span class="text-slate-400 mx-1">/</span>
+                        <span class="text-slate-500 dark:text-slate-400">${item.falhas} falhas</span>
+                    </td>
+                    <td class="py-3.5 px-4 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                        ${escapeHtml(item.date)}
+                    </td>
+                    <td class="py-3.5 px-5 text-right whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1">
+                            <button onclick="duplicatePush('${item.id}')" title="Duplicar para o formulário" class="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-500/10 transition-colors">
+                                <i data-lucide="copy" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="deletePush('${item.id}')" title="Excluir registo" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            lucide.createIcons({ root: tbody });
+        }
+
+        function duplicatePush(id) {
+            const item = pushNotifications.find(p => String(p.id) === String(id));
+            if (!item) return;
+            switchTab('push');
+            document.getElementById('push-title').value = item.title;
+            document.getElementById('push-body').value = item.body;
+            document.getElementById('push-segment').value = item.segment;
+            document.getElementById('push-uid-box').classList.toggle('hidden', item.segment !== 'Usuário específico');
+            document.getElementById('push-uid').value = item.targetUserId || '';
+            document.getElementById('push-image').value = item.image || '';
+            updateLivePreview();
+            showToast('Notificação carregada no formulário.', 'info');
+        }
+
+        async function deletePush(id) {
+            await sb.from('push_campanhas').delete().eq('id', id);
+            pushNotifications = pushNotifications.filter(p => String(p.id) !== String(id));
+            renderPushTable();
+            updateCounters();
+            showToast('Registo removido.', 'info');
+        }
+
+        function renderAdminsTable(searchQuery = '') {
+            const tbody = document.getElementById('admins-table-body');
+            tbody.innerHTML = '';
+            const q = searchQuery.toLowerCase();
+
+            const filtered = adminsList.filter(adm =>
+                String(adm.user_id || '').toLowerCase().includes(q) ||
+                String(adm.email || '').toLowerCase().includes(q) ||
+                String(adm.role || adm.cargo || '').toLowerCase().includes(q)
+            );
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" class="py-8 text-center text-slate-400 text-xs">Nenhum administrador encontrado.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(adm => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors";
+                tr.innerHTML = `
+                    <td class="py-3.5 px-5">
+                        <p class="font-mono text-xs font-semibold text-slate-900 dark:text-white">${escapeHtml(adm.user_id || '')}</p>
+                        ${adm.email ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(adm.email)}</p>` : ''}
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-400">
+                            ${escapeHtml(adm.role || adm.cargo || 'admin')}
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-4 text-xs text-slate-500 dark:text-slate-400">
+                        ${escapeHtml(formatDatePt(adm.created_at))}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function openAdminModal() {
+            const modal = document.getElementById('admin-modal');
+            document.getElementById('admin-form').reset();
+            document.getElementById('admin-role').value = 'admin';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAdminModal() {
+            const modal = document.getElementById('admin-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function handleAdminSave(e) {
+            e.preventDefault();
+            const userId = document.getElementById('admin-user-id').value.trim();
+            const email = document.getElementById('admin-email').value.trim();
+            const role = document.getElementById('admin-role').value.trim() || 'admin';
+
+            const row = { user_id: userId, role };
+            if (email) row.email = email;
+
+            const { error } = await sb.from('admins').upsert(row, { onConflict: 'user_id' });
+            if (error) {
+                showToast('Não foi possível guardar: ' + error.message, 'error');
+                return;
+            }
+            closeAdminModal();
+            showToast('Administrador guardado.');
+            await refreshAllRealData();
+        }
+
+        function renderActivityLogs() {
+            const container = document.getElementById('activity-log-list');
+            container.innerHTML = '';
+
+            if (activityLogs.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Sem atividade registada ainda.</p>`;
+                return;
+            }
+
+            activityLogs.slice(0, 6).forEach(log => {
+                const div = document.createElement('div');
+                div.className = "flex items-start gap-3";
+                div.innerHTML = `
+                    <div class="w-8 h-8 rounded-lg ${log.color} flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="${log.icon}" class="w-4 h-4"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs text-slate-700 dark:text-slate-300 leading-snug">
+                            <span class="font-semibold text-slate-900 dark:text-white">${escapeHtml(log.user)}</span> ${escapeHtml(log.action)}
+                        </p>
+                        <span class="text-[11px] text-slate-400">${escapeHtml(log.time)}</span>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            lucide.createIcons({ root: container });
+        }
+
+        function updateCounters() {
+            const scheduledCount = pushNotifications.filter(p => p.status === 'Agendada').length;
+            const totalSent = pushNotifications.reduce((acc, item) => acc + Number(item.enviados || 0), 0);
+
+            const badgeEl = document.getElementById('badge-scheduled');
+            badgeEl.textContent = scheduledCount;
+            badgeEl.classList.toggle('hidden', scheduledCount === 0);
+
+            document.getElementById('kpi-total-sent').textContent = totalSent.toLocaleString('pt-PT');
+            document.getElementById('kpi-active-admins').textContent = adminsList.length.toLocaleString('pt-PT');
+        }
+
+        function handleGlobalSearch(val) {
+            renderPushTable(val);
+            renderAdminsTable(val);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('pushChart').getContext('2d');
+            const isDark = document.documentElement.classList.contains('dark');
+
+            pushChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: 'Notificações Enviadas',
+                            data: [],
+                            backgroundColor: '#4f46e5',
+                            borderRadius: 6,
+                            barPercentage: 0.6,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: isDark ? '#94a3b8' : '#64748b', font: { family: 'Inter', size: 11 } }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            border: { display: false },
+                            grid: { color: isDark ? 'rgba(51, 65, 85, 0.4)' : 'rgba(226, 232, 240, 0.7)' },
+                            ticks: {
+                                precision: 0,
+                                color: isDark ? '#94a3b8' : '#64748b',
+                                font: { family: 'Inter', size: 11 }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateChartFromRealCampaigns(rows) {
+            if (!pushChartInstance) return;
+            const labels = [];
+            const values = [];
+            const now = new Date();
+
+            for (let i = 6; i >= 0; i--) {
+                const day = new Date(now);
+                day.setDate(now.getDate() - i);
+                const key = day.toISOString().slice(0, 10);
+                labels.push(day.toLocaleDateString('pt-PT', { weekday: 'short' }));
+
+                const sumDay = rows
+                    .filter(r => r.created_at && String(r.created_at).slice(0, 10) === key)
+                    .reduce((acc, r) => acc + Number(r.enviados || 0), 0);
+                values.push(sumDay);
+            }
+
+            pushChartInstance.data.labels = labels;
+            pushChartInstance.data.datasets[0].data = values;
+            pushChartInstance.update();
+        }
+
+        function updateChartTheme(isDark) {
+            if (!pushChartInstance) return;
+            pushChartInstance.options.scales.x.ticks.color = isDark ? '#94a3b8' : '#64748b';
+            pushChartInstance.options.scales.y.ticks.color = isDark ? '#94a3b8' : '#64748b';
+            pushChartInstance.options.scales.y.grid.color = isDark ? 'rgba(51, 65, 85, 0.4)' : 'rgba(226, 232, 240, 0.7)';
+            pushChartInstance.update();
+        }
+    </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="pt-PT" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Kipimoni - Push</title>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.7);
+        }
+
+        .phone-wallpaper {
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 40%, #4f46e5 100%);
+        }
+        .ios-notification {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .dark .ios-notification {
+            background: rgba(30, 41, 59, 0.85);
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+        .toast-enter {
+            animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .toast-exit {
+            animation: fadeOut 0.3s ease forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased selection:bg-primary-500 selection:text-white">
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-30 hidden lg:hidden transition-opacity"></div>
+
+    <!-- LOGIN -->
+    <div id="login-screen" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-50 dark:bg-slate-950">
+        <form onsubmit="handleLogin(event)" class="w-full max-w-sm bg-white dark:bg-slate-900 p-7 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl space-y-4">
+            <div class="text-center">
+                <h1 class="text-xl font-bold text-slate-900 dark:text-white">Painel Kipimoni</h1>
+                <p class="text-sm text-slate-500 mt-1">Inicie sessão com a sua conta de administrador</p>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold mb-1.5">E-mail</label>
+                <input id="login-email" type="email" required autocomplete="username" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:border-primary-500">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold mb-1.5">Palavra-passe</label>
+                <input id="login-senha" type="password" required autocomplete="current-password" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:border-primary-500">
+            </div>
+            <p id="login-erro" class="text-xs text-red-600 hidden"></p>
+            <button id="login-btn" type="submit" class="w-full py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold rounded-xl">Entrar</button>
+        </form>
+    </div>
+
+    <div id="app-root" class="hidden h-screen overflow-hidden">
+
+        <!-- SIDEBAR -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 transform -translate-x-full lg:translate-x-0 lg:static lg:inset-0 transition-transform duration-300 ease-in-out flex flex-col">
+            <div class="h-16 flex items-center justify-between px-6 border-b border-slate-200 dark:border-slate-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-primary-600 to-indigo-400 flex items-center justify-center text-white shadow-md shadow-primary-500/20">
+                        <i data-lucide="bell-ring" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="font-bold text-lg tracking-tight text-slate-900 dark:text-white">Kipimoni<span class="text-primary-600 dark:text-primary-500">Admin</span></span>
+                        <span class="block text-[10px] font-medium text-slate-400 uppercase tracking-wider -mt-1">Console Web</span>
+                    </div>
+                </div>
+                <button onclick="toggleSidebar()" class="lg:hidden text-slate-500 hover:text-slate-700 dark:text-slate-400">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
+                <p class="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Menu</p>
+
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-all">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                        <span>Visão Geral</span>
+                    </div>
+                </button>
+
+                <button onclick="switchTab('push')" id="nav-push" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-all">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="send" class="w-5 h-5"></i>
+                        <span>Notificações Push</span>
+                    </div>
+                    <span id="badge-scheduled" class="hidden px-2 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400">0</span>
+                </button>
+
+                <button onclick="switchTab('admins')" id="nav-admins" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-all">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="shield" class="w-5 h-5"></i>
+                        <span>Administradores</span>
+                    </div>
+                </button>
+            </nav>
+        </aside>
+
+        <!-- MAIN CONTENT WRAPPER -->
+        <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+            <!-- TOP HEADER -->
+            <header class="h-16 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-4 sm:px-6 lg:px-8 z-20">
+                <div class="flex items-center gap-4 flex-1">
+                    <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+
+                    <div class="relative max-w-md w-full hidden sm:block">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="global-search" onkeyup="handleGlobalSearch(this.value)" placeholder="Pesquisar campanhas, mensagens ou administradores..."
+                            class="w-full pl-10 pr-4 py-2 text-sm bg-slate-100 dark:bg-slate-800 border-transparent focus:border-primary-500 focus:bg-white dark:focus:bg-slate-900 rounded-xl outline-none transition-all border">
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <button onclick="refreshAllRealData()" title="Atualizar dados reais" class="p-2.5 rounded-xl text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                        <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                    </button>
+
+                    <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20">
+                        <span class="relative flex h-2.5 w-2.5">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                        </span>
+                        <span class="text-xs font-medium text-emerald-700 dark:text-emerald-400">Conectado ao Supabase</span>
+                    </div>
+
+                    <button onclick="toggleDarkMode()" title="Alternar Tema" class="p-2.5 rounded-xl text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                        <i data-lucide="moon" id="theme-icon-dark" class="w-5 h-5 block dark:hidden"></i>
+                        <i data-lucide="sun" id="theme-icon-light" class="w-5 h-5 hidden dark:block text-amber-400"></i>
+                    </button>
+
+                    <div class="flex items-center gap-3 pl-3 border-l border-slate-200 dark:border-slate-800">
+                        <div class="text-right hidden sm:block">
+                            <p id="user-email" class="text-sm font-semibold text-slate-800 dark:text-white leading-none">-</p>
+                            <p class="text-xs text-primary-600 dark:text-primary-400 font-medium mt-1">Administrador</p>
+                        </div>
+                        <button onclick="logout()" class="px-3 py-2 text-xs font-semibold rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Sair</button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- MAIN SCROLLABLE AREA -->
+            <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+
+                <!-- ========================================== -->
+                <!-- TAB 1: VISÃO GERAL (DADOS REAIS)           -->
+                <!-- ========================================== -->
+                <section id="tab-dashboard" class="tab-content hidden space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Visão Geral</h1>
+                            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Métricas reais obtidas diretamente das tabelas do Kipimoni no Supabase.</p>
+                        </div>
+                        <button onclick="switchTab('push')" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-xl shadow-sm shadow-primary-600/20 transition-all">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Nova Notificação Push</span>
+                        </button>
+                    </div>
+
+                    <!-- KPI Cards Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6">
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Push Ativos (fcm_tokens)</span>
+                                <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                                    <i data-lucide="bell" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4 flex items-baseline justify-between">
+                                <h3 id="kpi-push-opted" class="text-2xl font-bold text-slate-900 dark:text-white">0</h3>
+                            </div>
+                            <p id="kpi-push-sub" class="text-xs text-slate-400 mt-1">Utilizadores/dispositivos com token registado</p>
+                        </div>
+
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Contas Registadas</span>
+                                <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                                    <i data-lucide="users" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4 flex items-baseline justify-between">
+                                <h3 id="kpi-total-users" class="text-2xl font-bold text-slate-900 dark:text-white">0</h3>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-1">Registos na tabela dados_usuario</p>
+                        </div>
+
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Push Enviados (Histórico)</span>
+                                <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                                    <i data-lucide="send" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4 flex items-baseline justify-between">
+                                <h3 id="kpi-total-sent" class="text-2xl font-bold text-slate-900 dark:text-white">0</h3>
+                            </div>
+                            <p id="kpi-ctr-note" class="text-xs text-slate-400 mt-1">Sem rastreio de abertura no app ainda</p>
+                        </div>
+
+                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Administradores</span>
+                                <div class="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+                                    <i data-lucide="shield" class="w-5 h-5"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4 flex items-baseline justify-between">
+                                <h3 id="kpi-active-admins" class="text-2xl font-bold text-slate-900 dark:text-white">0</h3>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-1">Contas autorizadas na tabela admins</p>
+                        </div>
+                    </div>
+
+                    <!-- Chart & Recent Activity Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                                <div>
+                                    <h2 class="text-base font-bold text-slate-900 dark:text-white">Envios Registados (Últimos 7 dias)</h2>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">Contagem real a partir das campanhas disparadas no painel</p>
+                                </div>
+                            </div>
+                            <div class="relative h-72 w-full">
+                                <canvas id="pushChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col">
+                            <div class="flex items-center justify-between mb-4">
+                                <h2 class="text-base font-bold text-slate-900 dark:text-white">Atividade Recente</h2>
+                                <span class="text-xs font-medium text-primary-600 dark:text-primary-400">Supabase</span>
+                            </div>
+                            <div id="activity-log-list" class="space-y-4 overflow-y-auto flex-1 pr-1 max-h-72"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TAB 2: NOTIFICAÇÕES PUSH                   -->
+                <!-- ========================================== -->
+                <section id="tab-push" class="tab-content hidden space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Notificações Push</h1>
+                            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Pré-visualize, dispare e consulte o histórico real de notificações do Kipimoni.</p>
+                        </div>
+                        <p id="push-tokens-summary" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                            Tokens registados: a carregar...
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+                        <!-- Left: Push Creation Form (7 cols) -->
+                        <div class="xl:col-span-7 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                            <h2 class="text-base font-bold text-slate-900 dark:text-white mb-5 flex items-center gap-2">
+                                <i data-lucide="sparkles" class="w-4 h-4 text-primary-500"></i>
+                                Compor Nova Notificação
+                            </h2>
+
+                            <form id="push-form" onsubmit="handlePushSubmit(event)" class="space-y-4">
+                                <div>
+                                    <div class="flex justify-between mb-1.5">
+                                        <label class="text-xs font-semibold text-slate-700 dark:text-slate-300">Título da Notificação *</label>
+                                        <span id="title-counter" class="text-xs text-slate-400">0/50</span>
+                                    </div>
+                                    <input type="text" id="push-title" maxlength="50" required placeholder="Ex: Hora de rever os gastos de hoje no Kipimoni"
+                                        oninput="updateLivePreview()"
+                                        class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all">
+                                </div>
+
+                                <div>
+                                    <div class="flex justify-between mb-1.5">
+                                        <label class="text-xs font-semibold text-slate-700 dark:text-slate-300">Mensagem / Corpo *</label>
+                                        <span id="body-counter" class="text-xs text-slate-400">0/140</span>
+                                    </div>
+                                    <textarea id="push-body" rows="3" maxlength="140" required placeholder="Digite o texto que aparecerá no dispositivo do utilizador..."
+                                        oninput="updateLivePreview()"
+                                        class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all resize-none"></textarea>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Destinatário</label>
+                                        <select id="push-segment" onchange="document.getElementById('push-uid-box').classList.toggle('hidden', this.value!=='Usuário específico')" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none">
+                                            <option value="Todos os Usuários">Todos os utilizadores com token</option>
+                                            <option value="Usuário específico">Um utilizador (user_id)</option>
+                                        </select>
+                                        <div id="push-uid-box" class="hidden mt-2">
+                                            <input type="text" id="push-uid" placeholder="user_id (da tabela fcm_tokens)" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl font-mono outline-none">
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Imagem da notificação (URL, opcional)</label>
+                                        <div class="relative">
+                                            <i data-lucide="image" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                            <input type="url" id="push-image" oninput="updateLivePreview()" placeholder="https://.../banner.jpg"
+                                                class="w-full pl-9 pr-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none">
+                                        </div>
+                                        <p class="text-[11px] text-slate-400 mt-1">URL HTTPS pública. Se deixar vazio, envia apenas texto e ícone.</p>
+                                    </div>
+                                </div>
+
+                                <div class="pt-2">
+                                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Quando enviar?</label>
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <label class="cursor-pointer">
+                                            <input type="radio" name="scheduleType" value="now" checked onchange="toggleScheduleInput(false)" class="peer sr-only">
+                                            <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 peer-checked:border-primary-600 peer-checked:bg-primary-50/50 dark:peer-checked:bg-primary-500/10 flex items-center gap-2.5 transition-all">
+                                                <i data-lucide="zap" class="w-4 h-4 text-primary-600"></i>
+                                                <span class="text-xs font-semibold">Enviar Agora</span>
+                                            </div>
+                                        </label>
+
+                                        <label class="cursor-pointer">
+                                            <input type="radio" name="scheduleType" value="later" onchange="toggleScheduleInput(true)" class="peer sr-only">
+                                            <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 peer-checked:border-primary-600 peer-checked:bg-primary-50/50 dark:peer-checked:bg-primary-500/10 flex items-center gap-2.5 transition-all">
+                                                <i data-lucide="calendar-clock" class="w-4 h-4 text-primary-600"></i>
+                                                <span class="text-xs font-semibold">Agendar Disparo</span>
+                                            </div>
+                                        </label>
+                                    </div>
+
+                                    <div id="schedule-datetime-box" class="hidden mt-3">
+                                        <input type="datetime-local" id="push-datetime" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:border-primary-500 outline-none">
+                                    </div>
+                                </div>
+
+                                <div class="pt-3 flex items-center justify-end gap-3">
+                                    <button type="button" onclick="resetPushForm()" class="px-4 py-2.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors">
+                                        Limpar
+                                    </button>
+                                    <button type="submit" id="push-submit-btn" class="inline-flex items-center gap-2 px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold rounded-xl shadow-md shadow-primary-600/20 transition-all">
+                                        <i data-lucide="send" class="w-4 h-4"></i>
+                                        <span>Disparar Notificação</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Right: Live Smartphone Mockup Preview (5 cols) -->
+                        <div class="xl:col-span-5 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col items-center">
+                            <div class="w-full flex items-center justify-between mb-4">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Pré-visualização ao Vivo</span>
+                                <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-1">
+                                    <button type="button" onclick="setPreviewOS('ios')" id="btn-os-ios" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition-all">iOS</button>
+                                    <button type="button" onclick="setPreviewOS('android')" id="btn-os-android" class="px-2.5 py-1 text-xs font-semibold rounded-md text-slate-500 dark:text-slate-400 transition-all">Android</button>
+                                </div>
+                            </div>
+
+                            <div class="w-[290px] h-[510px] rounded-[42px] p-3 bg-slate-900 shadow-2xl border-[4px] border-slate-800 relative">
+                                <div id="phone-notch" class="w-24 h-5 bg-black rounded-full mx-auto absolute top-5 left-1/2 -translate-x-1/2 z-20 flex items-center justify-end px-2">
+                                    <span class="w-2 h-2 rounded-full bg-indigo-950 border border-indigo-800"></span>
+                                </div>
+
+                                <div class="w-full h-full rounded-[32px] phone-wallpaper overflow-hidden flex flex-col justify-between p-4 relative text-white">
+                                    <div class="flex items-center justify-between text-[11px] font-semibold px-2 pt-1 opacity-90">
+                                        <span>09:41</span>
+                                        <div class="flex items-center gap-1.5">
+                                            <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+                                            <i data-lucide="battery-full" class="w-4 h-4"></i>
+                                        </div>
+                                    </div>
+
+                                    <div class="text-center mt-6">
+                                        <p class="text-xs font-medium text-indigo-200">Kipimoni</p>
+                                        <p class="text-5xl font-light tracking-tight mt-0.5">09:41</p>
+                                    </div>
+
+                                    <div class="my-auto">
+                                        <div id="preview-card" class="ios-notification rounded-2xl p-3.5 shadow-lg border border-white/20 text-slate-900 dark:text-white transition-all duration-200">
+                                            <div class="flex items-center justify-between mb-1.5">
+                                                <div class="flex items-center gap-2">
+                                                    <div class="w-5 h-5 rounded-md bg-primary-600 flex items-center justify-center text-white">
+                                                        <i data-lucide="bell-ring" class="w-3 h-3"></i>
+                                                    </div>
+                                                    <span class="text-[11px] font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300">KIPIMONI</span>
+                                                </div>
+                                                <span class="text-[10px] text-slate-500 dark:text-slate-400">agora</span>
+                                            </div>
+                                            <h4 id="preview-title" class="text-xs font-bold leading-snug text-slate-900 dark:text-white">
+                                                Hora de rever os gastos de hoje no Kipimoni
+                                            </h4>
+                                            <p id="preview-body" class="text-[11px] text-slate-600 dark:text-slate-300 mt-1 leading-relaxed break-words">
+                                                A sua mensagem aparecerá aqui no dispositivo do utilizador.
+                                            </p>
+                                            <img id="preview-image" class="hidden mt-2 w-full max-h-32 object-cover rounded-lg" alt="" onerror="this.classList.add('hidden')">
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center justify-between px-4 pb-2 opacity-80">
+                                        <div class="w-8 h-8 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center">
+                                            <i data-lucide="flashlight" class="w-4 h-4"></i>
+                                        </div>
+                                        <div class="w-24 h-1 bg-white/60 rounded-full"></div>
+                                        <div class="w-8 h-8 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center">
+                                            <i data-lucide="camera" class="w-4 h-4"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- History Table -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <h2 class="text-base font-bold text-slate-900 dark:text-white">Histórico de Disparos</h2>
+                            <div class="flex items-center gap-2">
+                                <select id="push-status-filter" onchange="renderPushTable()" class="px-3 py-1.5 text-xs font-medium bg-slate-100 dark:bg-slate-800 border-none rounded-lg outline-none">
+                                    <option value="ALL">Todos os Estados</option>
+                                    <option value="Enviada">Enviadas</option>
+                                    <option value="Agendada">Agendadas</option>
+                                    <option value="Falha">Com Falha</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-slate-50/50 dark:bg-slate-800/40">
+                                        <th class="py-3.5 px-5">Notificação</th>
+                                        <th class="py-3.5 px-4">Destino</th>
+                                        <th class="py-3.5 px-4">Estado</th>
+                                        <th class="py-3.5 px-4">Enviadas / Falhas</th>
+                                        <th class="py-3.5 px-4">Data / Hora</th>
+                                        <th class="py-3.5 px-5 text-right">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="push-table-body" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- TAB 3: ADMINISTRADORES                     -->
+                <!-- ========================================== -->
+                <section id="tab-admins" class="tab-content hidden space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Administradores</h1>
+                            <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Contas registadas na tabela <code class="text-xs">admins</code> do Supabase.</p>
+                        </div>
+                        <button onclick="openAdminModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-xl shadow-sm transition-all">
+                            <i data-lucide="user-plus" class="w-4 h-4"></i>
+                            <span>Registar ADM</span>
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-slate-50/50 dark:bg-slate-800/40">
+                                        <th class="py-3.5 px-5">User ID / Conta</th>
+                                        <th class="py-3.5 px-4">Cargo</th>
+                                        <th class="py-3.5 px-4">Adicionado em</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admins-table-body" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL: REGISTAR ADM -->
+    <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white">Registar Administrador</h3>
+                <button onclick="closeAdminModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="admin-form" onsubmit="handleAdminSave(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">User ID (Auth UUID) *</label>
+                    <input type="text" id="admin-user-id" required placeholder="00000000-0000-0000-0000-000000000000"
+                        class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-mono outline-none focus:border-primary-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">E-mail (opcional)</label>
+                    <input type="email" id="admin-email" placeholder="admin@kipimoni.com.br"
+                        class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:border-primary-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Cargo</label>
+                    <input type="text" id="admin-role" value="admin"
+                        class="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:border-primary-500">
+                </div>
+
+                <div class="pt-4 flex items-center justify-end gap-3 border-t border-slate-100 dark:border-slate-800">
+                    <button type="button" onclick="closeAdminModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-5 py-2 bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold rounded-xl shadow-sm">
+                        Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = "https://mgthsqlwteiulwargzwr.supabase.co";
+        const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_XLV-idtiRFkaqEl1VOvEyw_iWWknAy_";
+        const FUNCTION_URL = SUPABASE_URL + "/functions/v1/super-responder";
+        const sb = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+        let pushNotifications = [];
+        let adminsList = [];
+        let activityLogs = [];
+        let pushChartInstance = null;
+        let currentSession = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+            initChart();
+            iniciarAuth();
+        });
+
+        async function ehAdmin(userId) {
+            const { data, error } = await sb.from('admins').select('user_id').eq('user_id', userId).maybeSingle();
+            return !error && !!data;
+        }
+
+        async function mostrarApp(session) {
+            if (!(await ehAdmin(session.user.id))) {
+                await sb.auth.signOut();
+                mostrarLogin('Esta conta não tem permissão de administrador.');
+                return;
+            }
+            currentSession = session;
+            document.getElementById('user-email').textContent = session.user.email;
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-root').classList.remove('hidden');
+            document.getElementById('app-root').classList.add('flex');
+            switchTab('push');
+            await refreshAllRealData();
+        }
+
+        function mostrarLogin(msg) {
+            currentSession = null;
+            document.getElementById('app-root').classList.add('hidden');
+            document.getElementById('app-root').classList.remove('flex');
+            document.getElementById('login-screen').classList.remove('hidden');
+            const e = document.getElementById('login-erro');
+            e.textContent = msg || '';
+            e.classList.toggle('hidden', !msg);
+        }
+
+        async function iniciarAuth() {
+            const { data: { session } } = await sb.auth.getSession();
+            if (session) mostrarApp(session);
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('login-btn');
+            btn.disabled = true;
+            btn.textContent = 'A entrar...';
+            const { data, error } = await sb.auth.signInWithPassword({
+                email: document.getElementById('login-email').value.trim(),
+                password: document.getElementById('login-senha').value
+            });
+            btn.disabled = false;
+            btn.textContent = 'Entrar';
+            if (error) {
+                mostrarLogin('E-mail ou palavra-passe incorretos.');
+                return;
+            }
+            document.getElementById('login-senha').value = '';
+            mostrarApp(data.session);
+        }
+
+        async function logout() {
+            await sb.auth.signOut();
+            mostrarLogin('');
+        }
+
+        async function refreshAllRealData() {
+            if (!currentSession) return;
+
+            const [tokensRes, usersRes, campaignsRes, adminsRes, logsRes] = await Promise.all([
+                sb.from('fcm_tokens').select('*', { count: 'exact', head: true }),
+                sb.from('dados_usuario').select('*', { count: 'exact', head: true }),
+                sb.from('push_campanhas').select('*').order('created_at', { ascending: false }).limit(50),
+                sb.from('admins').select('*'),
+                sb.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(10)
+            ]);
+
+            const pushOptedCount = !tokensRes.error && typeof tokensRes.count === 'number' ? tokensRes.count : 0;
+            const totalUsersCount = !usersRes.error && typeof usersRes.count === 'number' ? usersRes.count : 0;
+
+            document.getElementById('kpi-push-opted').textContent = pushOptedCount.toLocaleString('pt-PT');
+            document.getElementById('kpi-push-sub').textContent = tokensRes.error
+                ? 'Sem acesso de leitura em fcm_tokens'
+                : 'Dispositivos/utilizadores com token registado';
+
+            document.getElementById('kpi-total-users').textContent = totalUsersCount.toLocaleString('pt-PT');
+
+            document.getElementById('push-tokens-summary').textContent = tokensRes.error
+                ? 'Tokens registados: indisponível'
+                : `Tokens registados: ${pushOptedCount.toLocaleString('pt-PT')}`;
+
+            if (!campaignsRes.error && Array.isArray(campaignsRes.data)) {
+                pushNotifications = campaignsRes.data.map(row => ({
+                    id: row.id,
+                    title: row.title || '',
+                    body: row.body || '',
+                    segment: row.target_user_id ? 'Usuário específico' : 'Todos os Usuários',
+                    targetUserId: row.target_user_id || '',
+                    image: row.image_url || '',
+                    status: row.status || ((row.enviados || 0) > 0 ? 'Enviada' : 'Falha'),
+                    enviados: Number(row.enviados || 0),
+                    falhas: Number(row.falhas || 0),
+                    date: formatDatePt(row.created_at)
+                }));
+            } else {
+                pushNotifications = [];
+            }
+
+            if (!adminsRes.error && Array.isArray(adminsRes.data)) {
+                adminsList = adminsRes.data;
+            } else {
+                adminsList = [];
+            }
+
+            if (!logsRes.error && Array.isArray(logsRes.data)) {
+                activityLogs = logsRes.data.map(l => ({
+                    user: l.actor_email || l.actor_id || 'Admin',
+                    action: l.action || 'ação registada',
+                    time: formatDatePt(l.created_at),
+                    icon: 'activity',
+                    color: 'text-primary-600 bg-primary-50 dark:bg-primary-500/10'
+                }));
+            } else {
+                activityLogs = pushNotifications.slice(0, 6).map(p => ({
+                    user: currentSession.user.email,
+                    action: `disparou "${p.title}" (${p.enviados} enviadas)`,
+                    time: p.date,
+                    icon: 'send',
+                    color: 'text-primary-600 bg-primary-50 dark:bg-primary-500/10'
+                }));
+            }
+
+            updateCounters();
+            renderPushTable(document.getElementById('global-search')?.value || '');
+            renderAdminsTable(document.getElementById('global-search')?.value || '');
+            renderActivityLogs();
+            updateChartFromRealCampaigns(campaignsRes.error ? [] : (campaignsRes.data || []));
+        }
+
+        function formatDatePt(iso) {
+            if (!iso) return '-';
+            const d = new Date(iso);
+            if (Number.isNaN(d.getTime())) return '-';
+            return d.toLocaleDateString('pt-PT') + ' ' + d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`tab-${tabName}`);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.classList.remove('bg-primary-50', 'text-primary-600', 'dark:bg-primary-500/10', 'dark:text-primary-400');
+                btn.classList.add('text-slate-600', 'dark:text-slate-400');
+            });
+
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600', 'dark:text-slate-400');
+                activeBtn.classList.add('bg-primary-50', 'text-primary-600', 'dark:bg-primary-500/10', 'dark:text-primary-400');
+            }
+
+            if (window.innerWidth < 1024) {
+                const sidebar = document.getElementById('sidebar');
+                if (sidebar && !sidebar.classList.contains('-translate-x-full')) {
+                    toggleSidebar();
+                }
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            const isDark = html.classList.contains('dark');
+            updateChartTheme(isDark);
+            showToast(`Tema ${isDark ? 'Escuro' : 'Claro'} ativado`, 'info');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            const styles = {
+                success: 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-emerald-500',
+                error: 'bg-red-600 text-white border-red-400',
+                info: 'bg-slate-800 text-white border-primary-500'
+            };
+
+            const icons = {
+                success: 'check-circle-2',
+                error: 'alert-circle',
+                info: 'info'
+            };
+
+            toast.className = `toast-enter pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl border-l-4 ${styles[type] || styles.success}`;
+            toast.innerHTML = `
+                <i data-lucide="${icons[type] || 'info'}" class="w-5 h-5 shrink-0 ${type === 'success' ? 'text-emerald-400 dark:text-emerald-600' : ''}"></i>
+                <span class="text-xs font-semibold">${message}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons({ root: toast });
+
+            setTimeout(() => {
+                toast.classList.remove('toast-enter');
+                toast.classList.add('toast-exit');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function updateLivePreview() {
+            const titleInput = document.getElementById('push-title').value;
+            const bodyInput = document.getElementById('push-body').value;
+
+            document.getElementById('title-counter').textContent = `${titleInput.length}/50`;
+            document.getElementById('body-counter').textContent = `${bodyInput.length}/140`;
+
+            const imgUrl = document.getElementById('push-image').value.trim();
+            const imgEl = document.getElementById('preview-image');
+            if (imgUrl) {
+                imgEl.src = imgUrl;
+                imgEl.classList.remove('hidden');
+            } else {
+                imgEl.classList.add('hidden');
+                imgEl.removeAttribute('src');
+            }
+
+            document.getElementById('preview-title').textContent = titleInput.trim() || "Hora de rever os gastos de hoje no Kipimoni";
+            document.getElementById('preview-body').textContent = bodyInput.trim() || "A sua mensagem aparecerá aqui no dispositivo do utilizador.";
+        }
+
+        function setPreviewOS(os) {
+            const btnIos = document.getElementById('btn-os-ios');
+            const btnAndroid = document.getElementById('btn-os-android');
+            const notch = document.getElementById('phone-notch');
+            const card = document.getElementById('preview-card');
+
+            if (os === 'ios') {
+                btnIos.className = "px-2.5 py-1 text-xs font-semibold rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition-all";
+                btnAndroid.className = "px-2.5 py-1 text-xs font-semibold rounded-md text-slate-500 dark:text-slate-400 transition-all";
+                notch.className = "w-24 h-5 bg-black rounded-full mx-auto absolute top-5 left-1/2 -translate-x-1/2 z-20 flex items-center justify-end px-2";
+                card.classList.remove('rounded-lg');
+                card.classList.add('rounded-2xl');
+            } else {
+                btnAndroid.className = "px-2.5 py-1 text-xs font-semibold rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition-all";
+                btnIos.className = "px-2.5 py-1 text-xs font-semibold rounded-md text-slate-500 dark:text-slate-400 transition-all";
+                notch.className = "w-4 h-4 bg-black rounded-full mx-auto absolute top-5 left-1/2 -translate-x-1/2 z-20";
+                card.classList.remove('rounded-2xl');
+                card.classList.add('rounded-lg');
+            }
+        }
+
+        function toggleScheduleInput(isScheduled) {
+            const box = document.getElementById('schedule-datetime-box');
             const btn = document.getElementById('push-submit-btn');
             const dtInput = document.getElementById('push-datetime');
 
@@ -943,50 +2140,104 @@
             const scheduleType = document.querySelector('input[name="scheduleType"]:checked').value;
 
             if (scheduleType === 'later') {
-                showToast('Agendamento ainda não está ligado. Falta criar a tabela e o pg_cron.', 'info');
+                showToast('Agendamento ainda não está ativo no backend (requer tabela e pg_cron).', 'info');
                 return;
             }
             if (segment === 'Usuário específico' && !uid) {
                 showToast('Informe o user_id.', 'info');
                 return;
             }
+
             const { data: { session } } = await sb.auth.getSession();
-            if (!session) { showToast('Sessão expirada. Entre novamente.', 'info'); mostrarLogin('Sessão expirada.'); return; }
+            if (!session) {
+                showToast('Sessão expirada. Entre novamente.', 'info');
+                mostrarLogin('Sessão expirada.');
+                return;
+            }
 
             const btn = document.getElementById('push-submit-btn');
             btn.disabled = true;
-            let status = 'Falha', delivered = '0', ctr = '-';
+
+            let enviados = 0;
+            let falhas = 0;
+            let status = 'Falha';
+
             try {
                 const r = await fetch(FUNCTION_URL, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + session.access_token },
-                    body: JSON.stringify({ title, body, image: image || undefined, user_id: segment === 'Usuário específico' ? uid : undefined })
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + session.access_token
+                    },
+                    body: JSON.stringify({
+                        title,
+                        body,
+                        image: image || undefined,
+                        user_id: segment === 'Usuário específico' ? uid : undefined
+                    })
                 });
                 const j = await r.json().catch(() => ({}));
                 if (r.ok) {
-                    status = j.enviados > 0 ? 'Enviada' : 'Falha';
-                    delivered = String(j.enviados ?? 0);
-                    showToast(`Enviadas: ${j.enviados} | Falhas: ${j.falhas}`, j.enviados > 0 ? 'success' : 'info');
+                    enviados = Number(j.enviados ?? 0);
+                    falhas = Number(j.falhas ?? 0);
+                    status = enviados > 0 ? 'Enviada' : 'Falha';
+                    showToast(`Enviadas: ${enviados} | Falhas: ${falhas}`, enviados > 0 ? 'success' : 'info');
                 } else {
-                    showToast(r.status === 401 ? 'Sessão inválida. Entre novamente.' : r.status === 403 ? 'Sua conta não é administradora.' : 'Erro: ' + (j.erro || r.status), 'info');
+                    showToast(
+                        r.status === 401 ? 'Sessão inválida. Entre novamente.'
+                            : r.status === 403 ? 'A sua conta não tem permissão de administrador.'
+                            : 'Erro: ' + (j.erro || r.status),
+                        'info'
+                    );
                 }
             } catch (err) {
                 showToast('Não foi possível conectar: ' + err, 'info');
             }
+
             btn.disabled = false;
 
-            const now = new Date();
-            pushNotifications.unshift({
-                id: Date.now(), title, body, segment, url: '-', image, status, delivered, ctr,
-                date: now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-            });
-            renderPushTable();
-            updateCounters();
+            const payloadCampaign = {
+                title,
+                body,
+                target_user_id: segment === 'Usuário específico' ? uid : null,
+                image_url: image || null,
+                enviados,
+                falhas,
+                status,
+                criado_por: session.user.id
+            };
+
+            const { error: insertErr } = await sb.from('push_campanhas').insert(payloadCampaign);
+            if (!insertErr) {
+                await sb.from('audit_logs').insert({
+                    actor_id: session.user.id,
+                    actor_email: session.user.email,
+                    action: `disparou "${title}" (${enviados} enviadas, ${falhas} falhas)`
+                }).catch(() => {});
+                await refreshAllRealData();
+            } else {
+                const now = new Date();
+                pushNotifications.unshift({
+                    id: Date.now(),
+                    title,
+                    body,
+                    segment,
+                    image,
+                    status,
+                    enviados,
+                    falhas,
+                    date: now.toLocaleDateString('pt-PT') + ' ' + now.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })
+                });
+                renderPushTable();
+                updateCounters();
+            }
+
             if (status === 'Enviada') resetPushForm();
         }
 
         function resetPushForm() {
             document.getElementById('push-form').reset();
+            document.getElementById('push-uid-box').classList.add('hidden');
             toggleScheduleInput(false);
             updateLivePreview();
         }
@@ -998,54 +2249,54 @@
 
             const filtered = pushNotifications.filter(item => {
                 const matchesStatus = filter === 'ALL' || item.status === filter;
-                const matchesSearch = item.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                                      item.body.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                                      item.segment.toLowerCase().includes(searchQuery.toLowerCase());
+                const q = searchQuery.toLowerCase();
+                const matchesSearch = item.title.toLowerCase().includes(q) ||
+                    item.body.toLowerCase().includes(q) ||
+                    item.segment.toLowerCase().includes(q);
                 return matchesStatus && matchesSearch;
             });
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-xs">Nenhuma notificação encontrada.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-xs">Nenhuma notificação registada.</td></tr>`;
                 return;
             }
 
             filtered.forEach(item => {
-                let badgeClass = '';
+                let badgeClass = 'bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400 border-red-200 dark:border-red-500/20';
                 if (item.status === 'Enviada') badgeClass = 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20';
                 if (item.status === 'Agendada') badgeClass = 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400 border-amber-200 dark:border-amber-500/20';
-                if (item.status === 'Falha') badgeClass = 'bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400 border-red-200 dark:border-red-500/20';
 
                 const tr = document.createElement('tr');
                 tr.className = "hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors";
                 tr.innerHTML = `
                     <td class="py-3.5 px-5 max-w-xs">
-                        <p class="font-semibold text-slate-900 dark:text-white truncate">${item.title}</p>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">${item.body}</p>
+                        <p class="font-semibold text-slate-900 dark:text-white truncate">${escapeHtml(item.title)}</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">${escapeHtml(item.body)}</p>
                     </td>
                     <td class="py-3.5 px-4">
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                            ${item.segment}
+                            ${escapeHtml(item.segment)}
                         </span>
                     </td>
                     <td class="py-3.5 px-4">
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeClass}">
-                            ${item.status}
+                            ${escapeHtml(item.status)}
                         </span>
                     </td>
                     <td class="py-3.5 px-4 text-xs">
-                        <span class="font-semibold text-slate-800 dark:text-slate-200">${item.delivered}</span>
-                        <span class="text-slate-400 mx-1">•</span>
-                        <span class="text-primary-600 dark:text-primary-400 font-semibold">${item.ctr}</span>
+                        <span class="font-semibold text-slate-800 dark:text-slate-200">${item.enviados}</span>
+                        <span class="text-slate-400 mx-1">/</span>
+                        <span class="text-slate-500 dark:text-slate-400">${item.falhas} falhas</span>
                     </td>
                     <td class="py-3.5 px-4 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                        ${item.date}
+                        ${escapeHtml(item.date)}
                     </td>
                     <td class="py-3.5 px-5 text-right whitespace-nowrap">
                         <div class="inline-flex items-center gap-1">
-                            <button onclick="duplicatePush(${item.id})" title="Duplicar para o formulário" class="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-500/10 transition-colors">
+                            <button onclick="duplicatePush('${item.id}')" title="Duplicar para o formulário" class="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-500/10 transition-colors">
                                 <i data-lucide="copy" class="w-4 h-4"></i>
                             </button>
-                            <button onclick="deletePush(${item.id})" title="Excluir registro" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors">
+                            <button onclick="deletePush('${item.id}')" title="Excluir registo" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors">
                                 <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
                         </div>
@@ -1058,108 +2309,68 @@
         }
 
         function duplicatePush(id) {
-            const item = pushNotifications.find(p => p.id === id);
+            const item = pushNotifications.find(p => String(p.id) === String(id));
             if (!item) return;
+            switchTab('push');
             document.getElementById('push-title').value = item.title;
             document.getElementById('push-body').value = item.body;
             document.getElementById('push-segment').value = item.segment;
+            document.getElementById('push-uid-box').classList.toggle('hidden', item.segment !== 'Usuário específico');
+            document.getElementById('push-uid').value = item.targetUserId || '';
             document.getElementById('push-image').value = item.image || '';
             updateLivePreview();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            showToast('Campanha carregada no editor!', 'info');
+            showToast('Notificação carregada no formulário.', 'info');
         }
 
-        function deletePush(id) {
-            pushNotifications = pushNotifications.filter(p => p.id !== id);
+        async function deletePush(id) {
+            await sb.from('push_campanhas').delete().eq('id', id);
+            pushNotifications = pushNotifications.filter(p => String(p.id) !== String(id));
             renderPushTable();
             updateCounters();
-            showToast('Notificação removida do histórico.', 'info');
+            showToast('Registo removido.', 'info');
         }
 
-        // --- ADMINISTRATORS MANAGEMENT ---
         function renderAdminsTable(searchQuery = '') {
             const tbody = document.getElementById('admins-table-body');
             tbody.innerHTML = '';
+            const q = searchQuery.toLowerCase();
 
-            const filtered = adminsList.filter(adm => 
-                adm.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                adm.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                adm.role.toLowerCase().includes(searchQuery.toLowerCase())
+            const filtered = adminsList.filter(adm =>
+                String(adm.user_id || '').toLowerCase().includes(q) ||
+                String(adm.email || '').toLowerCase().includes(q) ||
+                String(adm.role || adm.cargo || '').toLowerCase().includes(q)
             );
 
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="3" class="py-8 text-center text-slate-400 text-xs">Nenhum administrador encontrado.</td></tr>`;
+                return;
+            }
+
             filtered.forEach(adm => {
-                let roleBadge = 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
-                if (adm.role === 'Super Admin') roleBadge = 'bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-400';
-                if (adm.role === 'Editor de Conteúdo') roleBadge = 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400';
-
-                const isActive = adm.status === 'Ativo';
-
                 const tr = document.createElement('tr');
                 tr.className = "hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors";
                 tr.innerHTML = `
                     <td class="py-3.5 px-5">
-                        <div class="flex items-center gap-3">
-                            <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(adm.name)}&background=random&color=fff&bold=true" class="w-9 h-9 rounded-xl">
-                            <div>
-                                <p class="font-semibold text-slate-900 dark:text-white">${adm.name}</p>
-                                <p class="text-xs text-slate-500 dark:text-slate-400">${adm.email}</p>
-                            </div>
-                        </div>
+                        <p class="font-mono text-xs font-semibold text-slate-900 dark:text-white">${escapeHtml(adm.user_id || '')}</p>
+                        ${adm.email ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(adm.email)}</p>` : ''}
                     </td>
                     <td class="py-3.5 px-4">
-                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold ${roleBadge}">
-                            ${adm.role}
-                        </span>
-                    </td>
-                    <td class="py-3.5 px-4">
-                        <span class="inline-flex items-center gap-1.5 text-xs font-semibold ${isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}">
-                            <span class="w-2 h-2 rounded-full ${isActive ? 'bg-emerald-500' : 'bg-slate-400'}"></span>
-                            ${adm.status}
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-400">
+                            ${escapeHtml(adm.role || adm.cargo || 'admin')}
                         </span>
                     </td>
                     <td class="py-3.5 px-4 text-xs text-slate-500 dark:text-slate-400">
-                        ${adm.lastAccess}
-                    </td>
-                    <td class="py-3.5 px-5 text-right whitespace-nowrap">
-                        <div class="inline-flex items-center gap-1">
-                            <button onclick="openAdminModal(${adm.id})" title="Editar Permissões" class="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-500/10 transition-colors">
-                                <i data-lucide="edit-3" class="w-4 h-4"></i>
-                            </button>
-                            <button onclick="toggleAdminStatus(${adm.id})" title="${isActive ? 'Desativar' : 'Ativar'} ADM" class="p-1.5 rounded-lg text-slate-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-500/10 transition-colors">
-                                <i data-lucide="${isActive ? 'user-x' : 'user-check'}" class="w-4 h-4"></i>
-                            </button>
-                            ${adm.id !== 1 ? `
-                            <button onclick="deleteAdmin(${adm.id})" title="Remover ADM" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>` : ''}
-                        </div>
+                        ${escapeHtml(formatDatePt(adm.created_at))}
                     </td>
                 `;
                 tbody.appendChild(tr);
             });
-
-            lucide.createIcons({ root: tbody });
         }
 
-        function openAdminModal(editId = null) {
+        function openAdminModal() {
             const modal = document.getElementById('admin-modal');
-            const title = document.getElementById('modal-admin-title');
-            const form = document.getElementById('admin-form');
-            form.reset();
-
-            if (editId) {
-                const adm = adminsList.find(a => a.id === editId);
-                title.textContent = "Editar Administrador";
-                document.getElementById('admin-edit-id').value = adm.id;
-                document.getElementById('admin-name').value = adm.name;
-                document.getElementById('admin-email').value = adm.email;
-                document.getElementById('admin-role').value = adm.role;
-                document.getElementById('admin-status').value = adm.status;
-            } else {
-                title.textContent = "Adicionar Novo ADM";
-                document.getElementById('admin-edit-id').value = '';
-            }
-
+            document.getElementById('admin-form').reset();
+            document.getElementById('admin-role').value = 'admin';
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
@@ -1170,65 +2381,33 @@
             modal.classList.remove('flex');
         }
 
-        function handleAdminSave(e) {
+        async function handleAdminSave(e) {
             e.preventDefault();
-            const editId = document.getElementById('admin-edit-id').value;
-            const name = document.getElementById('admin-name').value.trim();
+            const userId = document.getElementById('admin-user-id').value.trim();
             const email = document.getElementById('admin-email').value.trim();
-            const role = document.getElementById('admin-role').value;
-            const status = document.getElementById('admin-status').value;
+            const role = document.getElementById('admin-role').value.trim() || 'admin';
 
-            if (editId) {
-                const idx = adminsList.findIndex(a => a.id == editId);
-                if (idx !== -1) {
-                    adminsList[idx] = { ...adminsList[idx], name, email, role, status };
-                    showToast(`Permissões de ${name} atualizadas!`);
-                }
-            } else {
-                adminsList.push({
-                    id: Date.now(),
-                    name,
-                    email,
-                    role,
-                    status,
-                    lastAccess: "Nunca acessou"
-                });
-                activityLogs.unshift({
-                    user: "Rafael Mendes",
-                    action: `adicionou ${name} como ${role}`,
-                    time: "Agora mesmo",
-                    icon: "user-plus",
-                    color: "text-emerald-600 bg-emerald-50 dark:bg-emerald-500/10"
-                });
-                showToast(`Convite enviado para ${name}!`);
+            const row = { user_id: userId, role };
+            if (email) row.email = email;
+
+            const { error } = await sb.from('admins').upsert(row, { onConflict: 'user_id' });
+            if (error) {
+                showToast('Não foi possível guardar: ' + error.message, 'error');
+                return;
             }
-
-            renderAdminsTable();
-            renderActivityLogs();
-            updateCounters();
             closeAdminModal();
+            showToast('Administrador guardado.');
+            await refreshAllRealData();
         }
 
-        function toggleAdminStatus(id) {
-            const adm = adminsList.find(a => a.id === id);
-            if (!adm) return;
-            adm.status = adm.status === 'Ativo' ? 'Inativo' : 'Ativo';
-            renderAdminsTable();
-            updateCounters();
-            showToast(`Status de ${adm.name} alterado para ${adm.status}.`, 'info');
-        }
-
-        function deleteAdmin(id) {
-            adminsList = adminsList.filter(a => a.id !== id);
-            renderAdminsTable();
-            updateCounters();
-            showToast('Administrador removido da equipe.', 'info');
-        }
-
-        // --- ACTIVITY LOGS & COUNTERS ---
         function renderActivityLogs() {
             const container = document.getElementById('activity-log-list');
             container.innerHTML = '';
+
+            if (activityLogs.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Sem atividade registada ainda.</p>`;
+                return;
+            }
 
             activityLogs.slice(0, 6).forEach(log => {
                 const div = document.createElement('div');
@@ -1239,9 +2418,9 @@
                     </div>
                     <div class="min-w-0 flex-1">
                         <p class="text-xs text-slate-700 dark:text-slate-300 leading-snug">
-                            <span class="font-semibold text-slate-900 dark:text-white">${log.user}</span> ${log.action}
+                            <span class="font-semibold text-slate-900 dark:text-white">${escapeHtml(log.user)}</span> ${escapeHtml(log.action)}
                         </p>
-                        <span class="text-[11px] text-slate-400">${log.time}</span>
+                        <span class="text-[11px] text-slate-400">${escapeHtml(log.time)}</span>
                     </div>
                 `;
                 container.appendChild(div);
@@ -1251,21 +2430,29 @@
 
         function updateCounters() {
             const scheduledCount = pushNotifications.filter(p => p.status === 'Agendada').length;
-            const activeAdmins = adminsList.filter(a => a.status === 'Ativo').length;
+            const totalSent = pushNotifications.reduce((acc, item) => acc + Number(item.enviados || 0), 0);
 
-            document.getElementById('badge-scheduled').textContent = scheduledCount;
-            document.getElementById('kpi-active-admins').textContent = activeAdmins;
+            const badgeEl = document.getElementById('badge-scheduled');
+            badgeEl.textContent = scheduledCount;
+            badgeEl.classList.toggle('hidden', scheduledCount === 0);
+
+            document.getElementById('kpi-total-sent').textContent = totalSent.toLocaleString('pt-PT');
+            document.getElementById('kpi-active-admins').textContent = adminsList.length.toLocaleString('pt-PT');
         }
 
-        // --- GLOBAL SEARCH ---
         function handleGlobalSearch(val) {
             renderPushTable(val);
             renderAdminsTable(val);
         }
 
-        // --- SETTINGS ---
-        
-        // --- CHART.JS SETUP ---
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
         function initChart() {
             const ctx = document.getElementById('pushChart').getContext('2d');
             const isDark = document.documentElement.classList.contains('dark');
@@ -1273,19 +2460,12 @@
             pushChartInstance = new Chart(ctx, {
                 type: 'bar',
                 data: {
-                    labels: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'],
+                    labels: [],
                     datasets: [
                         {
                             label: 'Notificações Enviadas',
-                            data: [48000, 52000, 45000, 68000, 74000, 59000, 46450],
+                            data: [],
                             backgroundColor: '#4f46e5',
-                            borderRadius: 6,
-                            barPercentage: 0.6,
-                        },
-                        {
-                            label: 'Aberturas (Cliques)',
-                            data: [8900, 9800, 8100, 13400, 14900, 11200, 8600],
-                            backgroundColor: '#10b981',
                             borderRadius: 6,
                             barPercentage: 0.6,
                         }
@@ -1295,14 +2475,7 @@
                     responsive: true,
                     maintainAspectRatio: false,
                     plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: '#0f172a',
-                            padding: 12,
-                            cornerRadius: 10,
-                            titleFont: { family: 'Inter', size: 12 },
-                            bodyFont: { family: 'Inter', size: 12 }
-                        }
+                        legend: { display: false }
                     },
                     scales: {
                         x: {
@@ -1310,17 +2483,41 @@
                             ticks: { color: isDark ? '#94a3b8' : '#64748b', font: { family: 'Inter', size: 11 } }
                         },
                         y: {
+                            beginAtZero: true,
                             border: { display: false },
                             grid: { color: isDark ? 'rgba(51, 65, 85, 0.4)' : 'rgba(226, 232, 240, 0.7)' },
                             ticks: {
+                                precision: 0,
                                 color: isDark ? '#94a3b8' : '#64748b',
-                                font: { family: 'Inter', size: 11 },
-                                callback: value => (value / 1000) + 'k'
+                                font: { family: 'Inter', size: 11 }
                             }
                         }
                     }
                 }
             });
+        }
+
+        function updateChartFromRealCampaigns(rows) {
+            if (!pushChartInstance) return;
+            const labels = [];
+            const values = [];
+            const now = new Date();
+
+            for (let i = 6; i >= 0; i--) {
+                const day = new Date(now);
+                day.setDate(now.getDate() - i);
+                const key = day.toISOString().slice(0, 10);
+                labels.push(day.toLocaleDateString('pt-PT', { weekday: 'short' }));
+
+                const sumDay = rows
+                    .filter(r => r.created_at && String(r.created_at).slice(0, 10) === key)
+                    .reduce((acc, r) => acc + Number(r.enviados || 0), 0);
+                values.push(sumDay);
+            }
+
+            pushChartInstance.data.labels = labels;
+            pushChartInstance.data.datasets[0].data = values;
+            pushChartInstance.update();
         }
 
         function updateChartTheme(isDark) {
