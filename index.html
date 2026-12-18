@@ -54,6 +54,7 @@ tailwind.config = { darkMode: 'class', theme: { extend: {
     <nav class="flex-1 px-4 py-6 space-y-1.5">
       <button id="nav-dashboard" onclick="aba('dashboard')" class="nav w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i data-lucide="layout-dashboard" class="w-5 h-5"></i>Visão geral</button>
       <button id="nav-push" onclick="aba('push')" class="nav w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i data-lucide="send" class="w-5 h-5"></i>Notificações</button>
+      <button id="nav-sugestoes" onclick="aba('sugestoes')" class="nav w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i data-lucide="lightbulb" class="w-5 h-5"></i>Sugestões</button>
       <button id="nav-admins" onclick="aba('admins')" class="nav w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i data-lucide="shield-check" class="w-5 h-5"></i>Administradores</button>
     </nav>
   </aside>
@@ -148,6 +149,19 @@ tailwind.config = { darkMode: 'class', theme: { extend: {
         </div>
       </section>
 
+      <!-- SUGESTÕES -->
+      <section id="tab-sugestoes" class="tab hidden space-y-6">
+        <div class="flex items-center justify-between">
+          <div><h1 class="text-2xl font-bold">Sugestões</h1><p class="text-sm text-slate-500 mt-0.5">Ideias e melhorias enviadas pelos usuários no app.</p></div>
+          <button onclick="carregarSugestoes()" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="refresh-cw" class="w-4 h-4"></i>Atualizar</button>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto"><table class="w-full text-left text-sm">
+            <thead><tr class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-slate-50/50 dark:bg-slate-800/40"><th class="py-3 px-5">Sugestão</th><th class="py-3 px-4">Origem</th><th class="py-3 px-4">Data</th></tr></thead>
+            <tbody id="lista-sugestoes" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody></table></div>
+        </div>
+      </section>
+
       <!-- ADMINS -->
       <section id="tab-admins" class="tab hidden space-y-6">
         <div><h1 class="text-2xl font-bold">Administradores</h1><p class="text-sm text-slate-500 mt-0.5">Quem pode entrar neste painel e enviar notificações.</p></div>
@@ -202,7 +216,6 @@ function toast(msg, tipo = 'ok') {
   setTimeout(() => t.remove(), 4000);
 }
 
-/* ---------- AUTENTICAÇÃO ---------- */
 async function ehAdmin(uid) {
   const { data, error } = await sb.from('admins').select('user_id').eq('user_id', uid).maybeSingle();
   return !error && !!data;
@@ -230,7 +243,6 @@ async function entrar(e) {
 }
 async function sair() { await sb.auth.signOut(); sessao = null; mostrarLogin(''); }
 
-/* ---------- NAVEGAÇÃO / TEMA ---------- */
 function aba(n) {
   document.querySelectorAll('.tab').forEach(e => e.classList.add('hidden'));
   $('tab-' + n).classList.remove('hidden');
@@ -240,13 +252,12 @@ function aba(n) {
 function menu() { $('sidebar').classList.toggle('-translate-x-full'); $('overlay').classList.toggle('hidden'); }
 function tema() { document.documentElement.classList.toggle('dark'); if (ultimoResumo) desenharGrafico(ultimoResumo.serie); }
 
-/* ---------- DADOS REAIS ---------- */
 function erroRpc(error) {
   const m = error?.message || '';
   toast(/function|does not exist|schema cache/i.test(m) ? 'Falta rodar o SQL de configuração no Supabase.' : 'Erro: ' + m, 'erro');
 }
 async function carregarTudo(avisar) {
-  await Promise.all([carregarResumo(), carregarHistorico(), carregarAdmins()]);
+  await Promise.all([carregarResumo(), carregarHistorico(), carregarSugestoes(), carregarAdmins()]);
   if (avisar) toast('Dados atualizados');
 }
 async function carregarResumo() {
@@ -297,7 +308,21 @@ async function carregarHistorico() {
   lucide.createIcons();
 }
 
-/* ---------- ENVIO ---------- */
+async function carregarSugestoes() {
+  const { data, error } = await sb.from('sugestoes_melhorias').select('*').order('created_at', { ascending: false }).limit(100);
+  if (error) {
+    $('lista-sugestoes').innerHTML = '<tr><td colspan="3" class="py-8 text-center text-xs text-slate-400">Crie a tabela sugestoes_melhorias no Supabase para visualizar aqui.</td></tr>';
+    return;
+  }
+  $('lista-sugestoes').innerHTML = data.length ? data.map(s => `
+    <tr>
+      <td class="py-3.5 px-5 max-w-md"><p class="text-sm leading-snug break-words">${esc(s.mensagem)}</p></td>
+      <td class="py-3.5 px-4 text-xs text-slate-500">${esc(s.email || (s.user_id ? 'Usuário ' + String(s.user_id).slice(0, 8) + '…' : 'Anônimo'))} ${s.idioma ? `<span class="ml-1 rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] uppercase">${esc(s.idioma)}</span>` : ''}</td>
+      <td class="py-3.5 px-4 text-xs whitespace-nowrap text-slate-500">${dt(s.created_at)}</td>
+    </tr>`).join('')
+    : '<tr><td colspan="3" class="py-8 text-center text-xs text-slate-400">Nenhuma sugestão recebida ainda.</td></tr>';
+}
+
 function previa() {
   $('c-t').textContent = $('p-titulo').value.length + '/50';
   $('c-b').textContent = $('p-msg').value.length + '/140';
@@ -340,7 +365,6 @@ async function enviar(e) {
   btn.disabled = false;
 }
 
-/* ---------- ADMINISTRADORES ---------- */
 async function carregarAdmins() {
   const { data, error } = await sb.rpc('listar_admins');
   if (error) return erroRpc(error);
