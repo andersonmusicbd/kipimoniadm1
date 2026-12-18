@@ -27,6 +27,38 @@ tailwind.config = { darkMode: 'class', theme: { extend: {
 
 <div id="toasts" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
+<!-- MODAL TESTADOR -->
+<div id="modal-testador" class="fixed inset-0 z-[65] hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+  <form onsubmit="salvarTestador(event)" class="w-full max-w-sm bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <h3 class="text-base font-bold">Configurar Testador</h3>
+        <p id="mt-email" class="text-xs text-slate-500 mt-0.5 truncate">-</p>
+      </div>
+      <button type="button" onclick="fecharModalTestador()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <input type="hidden" id="mt-uid">
+    <div>
+      <label class="block text-xs font-semibold mb-1.5">Duração do período de testes (dias)</label>
+      <input id="mt-dias" type="number" min="1" max="365" value="7" required class="inp">
+      <div class="flex flex-wrap gap-1.5 mt-2">
+        <button type="button" onclick="$('mt-dias').value=7" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-primary-100 hover:text-primary-700">7 dias</button>
+        <button type="button" onclick="$('mt-dias').value=14" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-primary-100 hover:text-primary-700">14 dias</button>
+        <button type="button" onclick="$('mt-dias').value=30" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-primary-100 hover:text-primary-700">30 dias</button>
+        <button type="button" onclick="$('mt-dias').value=90" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-primary-100 hover:text-primary-700">90 dias</button>
+      </div>
+    </div>
+    <p class="text-[11px] text-slate-500 leading-relaxed">Durante esse período, o usuário (ex: influenciador ou beta tester) terá acesso gratuito às funções premium sem anúncios. Após o vencimento, o acesso expira automaticamente.</p>
+    <div class="pt-2 flex items-center justify-between gap-2">
+      <button type="button" id="mt-remover-btn" onclick="desativarTestadorModal()" class="hidden px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-xl">Encerrar teste</button>
+      <div class="flex gap-2 ml-auto">
+        <button type="button" onclick="fecharModalTestador()" class="px-3.5 py-2 text-xs font-semibold rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">Cancelar</button>
+        <button type="submit" class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white text-xs font-semibold rounded-xl">Ativar teste</button>
+      </div>
+    </div>
+  </form>
+</div>
+
 <!-- LOGIN -->
 <div id="login-screen" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-50 dark:bg-slate-950">
   <form onsubmit="entrar(event)" class="w-full max-w-sm bg-white dark:bg-slate-900 p-7 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl space-y-4">
@@ -49,10 +81,11 @@ tailwind.config = { darkMode: 'class', theme: { extend: {
   <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 -translate-x-full lg:translate-x-0 lg:static transition-transform flex flex-col">
     <div class="h-16 flex items-center gap-3 px-6 border-b border-slate-200 dark:border-slate-800">
       <div class="w-9 h-9 rounded-xl bg-primary-600 text-white flex items-center justify-center"><i data-lucide="bell-ring" class="w-5 h-5"></i></div>
-      <div><span class="font-bold text-lg">Kipimoni</span><span class="block text-[10px] font-medium text-slate-400 uppercase tracking-wider -mt-1">Painel push</span></div>
+      <div><span class="font-bold text-lg">Kipimoni</span><span class="block text-[10px] font-medium text-slate-400 uppercase tracking-wider -mt-1">Painel admin</span></div>
     </div>
     <nav class="flex-1 px-4 py-6 space-y-1.5">
       <button id="nav-dashboard" onclick="aba('dashboard')" class="nav w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i data-lucide="layout-dashboard" class="w-5 h-5"></i>Visão geral</button>
+      <button id="nav-usuarios" onclick="aba('usuarios')" class="nav w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i data-lucide="users" class="w-5 h-5"></i>Usuários e Assinaturas</button>
       <button id="nav-push" onclick="aba('push')" class="nav w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i data-lucide="send" class="w-5 h-5"></i>Notificações</button>
       <button id="nav-sugestoes" onclick="aba('sugestoes')" class="nav w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i data-lucide="lightbulb" class="w-5 h-5"></i>Sugestões</button>
       <button id="nav-admins" onclick="aba('admins')" class="nav w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i data-lucide="shield-check" class="w-5 h-5"></i>Administradores</button>
@@ -96,6 +129,54 @@ tailwind.config = { darkMode: 'class', theme: { extend: {
           <div class="card flex flex-col">
             <h2 class="font-bold mb-4">Atividade recente</h2>
             <div id="atividade" class="space-y-4 overflow-y-auto max-h-72"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- USUÁRIOS, ANÚNCIOS, ASSINATURAS E TESTADORES -->
+      <section id="tab-usuarios" class="tab hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl font-bold">Usuários e Assinaturas</h1>
+            <p class="text-sm text-slate-500 mt-0.5">Controle quem é Admin, assinante, testador por X dias e quem vê anúncios.</p>
+          </div>
+          <button onclick="carregarUsuarios()" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 self-start"><i data-lucide="refresh-cw" class="w-4 h-4"></i>Atualizar</button>
+        </div>
+
+        <div class="card">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="u-busca" oninput="renderizarUsuarios()" type="text" placeholder="Buscar por e-mail ou ID..." class="inp pl-10">
+            </div>
+            <select id="u-filtro" onchange="renderizarUsuarios()" class="inp sm:w-56">
+              <option value="all">Todos os usuários</option>
+              <option value="tester_on">Apenas Testadores (ativos)</option>
+              <option value="sub_on">Apenas Assinantes</option>
+              <option value="sub_off">Não Assinantes</option>
+              <option value="admin">Apenas Admins</option>
+              <option value="user">Apenas Usuários</option>
+              <option value="ads_on">Com anúncios</option>
+              <option value="ads_off">Sem anúncios</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead>
+                <tr class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-slate-50/50 dark:bg-slate-800/40">
+                  <th class="py-3 px-5">Usuário</th>
+                  <th class="py-3 px-4">Nível</th>
+                  <th class="py-3 px-4">Assinatura</th>
+                  <th class="py-3 px-4">Testador (Trial)</th>
+                  <th class="py-3 px-4">Anúncios</th>
+                  <th class="py-3 px-4">Criado em</th>
+                </tr>
+              </thead>
+              <tbody id="lista-usuarios" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+            </table>
           </div>
         </div>
       </section>
@@ -201,12 +282,13 @@ const SUPABASE_URL = "https://mgthsqlwteiulwargzwr.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_XLV-idtiRFkaqEl1VOvEyw_iWWknAy_";
 const FUNCTION_URL = SUPABASE_URL + "/functions/v1/super-responder";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-let sessao = null, grafico = null, ultimoResumo = null;
+let sessao = null, grafico = null, ultimoResumo = null, usuariosCache = [];
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => Number(n ?? 0).toLocaleString('pt-BR');
 const dt = s => new Date(s).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+const dtCurta = s => new Date(s).toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit', year:'2-digit' });
 
 function toast(msg, tipo = 'ok') {
   const t = document.createElement('div');
@@ -257,7 +339,7 @@ function erroRpc(error) {
   toast(/function|does not exist|schema cache/i.test(m) ? 'Falta rodar o SQL de configuração no Supabase.' : 'Erro: ' + m, 'erro');
 }
 async function carregarTudo(avisar) {
-  await Promise.all([carregarResumo(), carregarHistorico(), carregarSugestoes(), carregarAdmins()]);
+  await Promise.all([carregarResumo(), carregarUsuarios(), carregarHistorico(), carregarSugestoes(), carregarAdmins()]);
   if (avisar) toast('Dados atualizados');
 }
 async function carregarResumo() {
@@ -291,6 +373,154 @@ function desenharGrafico(serie) {
       scales: { x: { grid: { display: false }, ticks: { color: cor } }, y: { beginAtZero: true, ticks: { color: cor, precision: 0 } } } }
   });
 }
+
+/* ============================================
+   USUÁRIOS, ROLES, ASSINATURA, TESTADOR E ANÚNCIOS
+   ============================================ */
+function testadorAtivo(u) {
+  if (!u.is_tester) return false;
+  if (!u.tester_until) return true;
+  return new Date(u.tester_until).getTime() > Date.now();
+}
+
+async function carregarUsuarios() {
+  const { data, error } = await sb.rpc('listar_usuarios_controle');
+  if (error) {
+    $('lista-usuarios').innerHTML = '<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">Rode o SQL de configuração no Supabase para ativar o controle de usuários, assinaturas, testadores e anúncios.</td></tr>';
+    return;
+  }
+  usuariosCache = data || [];
+  renderizarUsuarios();
+}
+
+function renderizarUsuarios() {
+  const busca = ($('u-busca').value || '').toLowerCase().trim();
+  const filtro = $('u-filtro').value;
+  const filtrados = usuariosCache.filter(u => {
+    const matchBusca = !busca || (u.email || '').toLowerCase().includes(busca) || String(u.user_id).toLowerCase().includes(busca);
+    if (!matchBusca) return false;
+    if (filtro === 'tester_on') return testadorAtivo(u);
+    if (filtro === 'sub_on') return u.is_subscriber === true;
+    if (filtro === 'sub_off') return u.is_subscriber !== true;
+    if (filtro === 'admin') return u.role === 'admin';
+    if (filtro === 'user') return u.role !== 'admin';
+    if (filtro === 'ads_on') return u.show_ads === true;
+    if (filtro === 'ads_off') return u.show_ads === false;
+    return true;
+  });
+
+  $('lista-usuarios').innerHTML = filtrados.length ? filtrados.map(u => {
+    const isSelf = u.user_id === sessao?.user.id;
+    const isAdmin = u.role === 'admin';
+    const isSub = u.is_subscriber === true;
+    const showAds = u.show_ads !== false;
+    const isTester = testadorAtivo(u);
+    const testerExpirado = u.is_tester && !isTester;
+
+    let testerLabel = 'Ativar teste';
+    if (isTester) {
+      const diasRestantes = u.tester_until ? Math.max(1, Math.ceil((new Date(u.tester_until).getTime() - Date.now()) / 86400000)) : null;
+      testerLabel = u.tester_until ? `Testador (${diasRestantes}d)` : 'Testador';
+    } else if (testerExpirado) {
+      testerLabel = 'Teste expirado';
+    }
+
+    return `
+    <tr>
+      <td class="py-3.5 px-5">
+        <p class="font-medium">${esc(u.email)}${isSelf ? ' <span class="text-xs text-primary-600 font-semibold">(você)</span>' : ''}</p>
+        <p class="text-[11px] font-mono text-slate-400">${esc(String(u.user_id).slice(0, 13))}…</p>
+      </td>
+      <td class="py-3.5 px-4">
+        <select onchange="alterarRoleUsuario('${u.user_id}', this.value)" ${isSelf ? 'disabled title="Você não pode remover seu próprio acesso de admin"' : ''} class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none focus:border-primary-500 ${isSelf ? 'opacity-60 cursor-not-allowed' : ''}">
+          <option value="user" ${!isAdmin ? 'selected' : ''}>Usuário</option>
+          <option value="admin" ${isAdmin ? 'selected' : ''}>Admin</option>
+        </select>
+      </td>
+      <td class="py-3.5 px-4">
+        <button onclick="alternarAssinaturaUsuario('${u.user_id}', ${!isSub})" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold transition ${isSub ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-500/20 dark:text-indigo-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'}">
+          <span class="w-2 h-2 rounded-full ${isSub ? 'bg-indigo-500' : 'bg-slate-400'}"></span>
+          ${isSub ? 'Assinante' : 'Não assinante'}
+        </button>
+      </td>
+      <td class="py-3.5 px-4">
+        <button onclick="abrirModalTestador('${u.user_id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition ${isTester ? 'bg-purple-100 text-purple-800 dark:bg-purple-500/20 dark:text-purple-300' : testerExpirado ? 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300' : 'bg-slate-100 text-slate-600 hover:bg-purple-50 hover:text-purple-700 dark:bg-slate-800 dark:text-slate-400'}">
+          <span class="w-2 h-2 rounded-full ${isTester ? 'bg-purple-500' : testerExpirado ? 'bg-red-500' : 'bg-slate-400'}"></span>
+          ${testerLabel}
+        </button>
+        ${isTester && u.tester_until ? `<p class="text-[10px] text-slate-400 mt-1">até ${dtCurta(u.tester_until)}</p>` : ''}
+      </td>
+      <td class="py-3.5 px-4">
+        <button onclick="alternarAnuncioUsuario('${u.user_id}', ${!showAds})" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold transition ${showAds ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300'}">
+          <span class="w-2 h-2 rounded-full ${showAds ? 'bg-amber-500' : 'bg-emerald-500'}"></span>
+          ${showAds ? 'Vê anúncios' : 'Sem anúncios'}
+        </button>
+      </td>
+      <td class="py-3.5 px-4 text-xs whitespace-nowrap text-slate-500">${dt(u.created_at)}</td>
+    </tr>`;
+  }).join('')
+  : '<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">Nenhum usuário encontrado.</td></tr>';
+}
+
+function abrirModalTestador(userId) {
+  const u = usuariosCache.find(x => x.user_id === userId);
+  if (!u) return;
+  $('mt-uid').value = u.user_id;
+  $('mt-email').textContent = u.email;
+  $('mt-dias').value = 7;
+  $('mt-remover-btn').classList.toggle('hidden', !u.is_tester);
+  $('modal-testador').classList.remove('hidden');
+  $('modal-testador').classList.add('flex');
+  lucide.createIcons();
+}
+
+function fecharModalTestador() {
+  $('modal-testador').classList.add('hidden');
+  $('modal-testador').classList.remove('flex');
+}
+
+async function salvarTestador(e) {
+  e.preventDefault();
+  const userId = $('mt-uid').value;
+  const dias = parseInt($('mt-dias').value, 10);
+  if (!dias || dias < 1) { toast('Informe um número válido de dias.', 'erro'); return; }
+  const { error } = await sb.rpc('atualizar_testador_usuario', { p_user_id: userId, p_is_tester: true, p_dias: dias });
+  if (error) { toast('Erro ao ativar testador: ' + error.message, 'erro'); return; }
+  fecharModalTestador();
+  toast(`Período de testes ativado por ${dias} dia(s)!`);
+  carregarUsuarios();
+}
+
+async function desativarTestadorModal() {
+  const userId = $('mt-uid').value;
+  const { error } = await sb.rpc('atualizar_testador_usuario', { p_user_id: userId, p_is_tester: false, p_dias: 0 });
+  if (error) { toast('Erro ao encerrar teste: ' + error.message, 'erro'); return; }
+  fecharModalTestador();
+  toast('Período de testes encerrado');
+  carregarUsuarios();
+}
+
+async function alterarRoleUsuario(userId, novoRole) {
+  const { error } = await sb.rpc('atualizar_role_usuario', { p_user_id: userId, p_role: novoRole });
+  if (error) { toast('Erro ao atualizar nível: ' + error.message, 'erro'); carregarUsuarios(); return; }
+  toast(novoRole === 'admin' ? 'Usuário promovido a Admin' : 'Acesso alterado para Usuário');
+  await Promise.all([carregarUsuarios(), carregarAdmins()]);
+}
+
+async function alternarAssinaturaUsuario(userId, isAssinante) {
+  const { error } = await sb.rpc('atualizar_assinatura_usuario', { p_user_id: userId, p_is_subscriber: isAssinante });
+  if (error) { toast('Erro ao atualizar assinatura: ' + error.message, 'erro'); return; }
+  toast(isAssinante ? 'Assinatura ATIVADA para este usuário' : 'Assinatura DESATIVADA para este usuário');
+  carregarUsuarios();
+}
+
+async function alternarAnuncioUsuario(userId, mostrarAnuncios) {
+  const { error } = await sb.rpc('atualizar_anuncio_usuario', { p_user_id: userId, p_show_ads: mostrarAnuncios });
+  if (error) { toast('Erro ao atualizar anúncios: ' + error.message, 'erro'); return; }
+  toast(mostrarAnuncios ? 'Anúncios ATIVADOS para este usuário' : 'Anúncios DESATIVADOS para este usuário');
+  carregarUsuarios();
+}
+
 async function carregarHistorico() {
   const { data, error } = await sb.from('notificacoes_enviadas').select('*').order('created_at', { ascending: false }).limit(50);
   if (error) return erroRpc(error);
@@ -377,13 +607,13 @@ async function addAdmin(e) {
   e.preventDefault();
   const { error } = await sb.rpc('adicionar_admin', { p_email: $('a-email').value.trim() });
   if (error) { toast(error.message, 'erro'); return; }
-  $('a-email').value = ''; toast('Administrador adicionado'); carregarAdmins(); carregarResumo();
+  $('a-email').value = ''; toast('Administrador adicionado'); carregarAdmins(); carregarUsuarios(); carregarResumo();
 }
 async function removerAdmin(id, email) {
   if (!confirm('Remover ' + email + ' dos administradores?')) return;
   const { error } = await sb.rpc('remover_admin', { p_user_id: id });
   if (error) { toast(error.message, 'erro'); return; }
-  toast('Administrador removido'); carregarAdmins(); carregarResumo();
+  toast('Administrador removido'); carregarAdmins(); carregarUsuarios(); carregarResumo();
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
